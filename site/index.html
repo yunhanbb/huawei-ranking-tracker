@@ -1536,7 +1536,8 @@
             <div class="panel-head-right">
               <span class="panel-kicker" id="score-history-count">-</span>
               <div class="segmented" id="chart-mode-switch" hidden role="tablist" aria-label="趋势维度">
-                <button class="seg-btn active" type="button" data-mode="score" aria-selected="true">分数</button>
+                <button class="seg-btn" type="button" data-mode="submissions" aria-selected="false" hidden>提交分数</button>
+                <button class="seg-btn active" type="button" data-mode="score" aria-selected="true">榜单分数</button>
                 <button class="seg-btn" type="button" data-mode="rank" aria-selected="false">排名</button>
               </div>
             </div>
@@ -1563,7 +1564,13 @@
               <h2 id="side-title">邻近榜单对比</h2>
               <p class="panel-sub" id="side-sub">目标队伍前后排位与实时分差</p>
             </div>
-            <span class="panel-kicker mono" id="side-count">-</span>
+            <div class="panel-head-right">
+              <span class="panel-kicker mono" id="side-count">-</span>
+              <div class="segmented" id="side-view-switch" hidden role="tablist" aria-label="右侧榜单视图">
+                <button class="seg-btn active" type="button" data-side="nearby" aria-selected="true">邻近榜单</button>
+                <button class="seg-btn" type="button" data-side="submissions" aria-selected="false">高分提交</button>
+              </div>
+            </div>
           </div>
           <div class="next-goal-banner" id="next-goal-banner" hidden>
             <span id="next-goal-text">-</span>
@@ -1630,9 +1637,13 @@
       let appState = {
         result: null,
         topView: "bars",
+        sideView: "nearby",
         activeTopIndex: 0,
         chartMode: "score",
-        useRankMode: false,
+        hasSubmissions: false,
+        submissionSummary: null,
+        submissionPoints: [],
+        historyPoints: [],
         points: [],
         hoverIndex: null,
         chartCoords: [],
@@ -1959,43 +1970,84 @@
       /* Nearby Leaderboard & Submissions */
       function summarizeSubmissions(data) {
         const items = Array.isArray(data?.items) ? data.items : [];
+        const minScore = numericValue(data?.min_score);
         const valid = items.filter((item) => {
           const score = numericValue(item.score);
-          return score !== null && score >= 0;
+          if (score === null || score < 0) return false;
+          return minScore !== null ? score > minScore : true;
         });
-        const failed = items.length - valid.length;
         const best = valid.reduce((max, item) => (!max || Number(item.score) > Number(max.score) ? item : max), null);
-        const latest = items[0] || null;
-        return { best, failed, items, latest, valid };
+        const earliest = valid.length ? valid[valid.length - 1] : null;
+        const latest = valid[0] || null;
+        return { best, earliest, items: valid, latest, minScore, valid };
       }
 
-      function renderBestRuns(valid) {
-        text("side-title", "最佳提交记录");
-        text("side-sub", "按历史有效评分从高到低排序");
-        document.getElementById("next-goal-banner").hidden = true;
-        const best = valid
-          .slice()
-          .sort((a, b) => Number(b.score) - Number(a.score))
-          .slice(0, 6);
-        text("side-count", `${best.length} 条`);
-        if (!best.length) {
-          document.getElementById("side-list").innerHTML = '<div class="empty">暂无有效提交记录。</div>';
+      function renderBestRuns(summary) {
+        const valid = summary?.valid || [];
+        const minScore = summary?.minScore;
+        text("side-title", "高分提交记录");
+        text(
+          "side-sub",
+          minScore !== null ? `仅分数 > ${fmt.format(minScore)} · 降序` : "按历史有效评分从高到低排序"
+        );
+        const banner = document.getElementById("next-goal-banner");
+        const ranked = valid.slice().sort((a, b) => Number(b.score) - Number(a.score));
+        const bestScore = ranked.length ? Number(ranked[0].score) : null;
+        const earliestScore = summary?.earliest ? Number(summary.earliest.score) : null;
+        text("side-count", `${ranked.length} 条`);
+
+        if (bestScore !== null && earliestScore !== null) {
+          const gain = bestScore - earliestScore;
+          banner.hidden = false;
+          document.getElementById("next-goal-text").innerHTML =
+            `最高 <strong>${fmt.format(bestScore)}</strong>（较首次高分提升）`;
+          text("next-goal-delta", signedFmt.format(gain));
+        } else {
+          banner.hidden = true;
+        }
+
+        const sideList = document.getElementById("side-list");
+        if (!ranked.length) {
+          sideList.innerHTML = '<div class="empty">暂无符合条件的高分提交记录。</div>';
           return;
         }
-        document.getElementById("side-list").innerHTML = best
-          .map(
-            (item, index) => `
-              <div class="list-row">
+        sideList.innerHTML = ranked
+          .map((item, index) => {
+            const sc = Number(item.score);
+            const diffFromBest = bestScore !== null ? sc - bestScore : null;
+            const isBest = index === 0;
+            const deltaHtml = isBest
+              ? '<div class="list-delta" style="color: var(--accent)">历史最高</div>'
+              : diffFromBest !== null
+                ? `<div class="list-delta mono delta-ahead">${esc(signedFmt.format(diffFromBest))}</div>`
+                : "";
+            return `
+              <div class="list-row ${isBest ? "is-target" : ""}">
                 <span class="rank-pill mono">#${index + 1}</span>
                 <div style="min-width: 0">
-                  <div class="list-title"><span class="list-title-text">${esc(item.work_name)}</span></div>
-                  <div class="list-meta mono">${esc(formatShortTime(item.submit_time, "+08:00"))} · 第 ${esc(item.page)} 页</div>
+                  <div class="list-title">
+                    <span class="list-title-text mono">${esc(formatShortTime(item.submit_time, "+08:00"))}</span>
+                    ${isBest ? '<span class="you-badge">最佳</span>' : ""}
+                  </div>
+                  <div class="list-meta mono">${esc(item.work_name)} · ${esc(item.feedback || "success")}</div>
                 </div>
-                <div class="list-score mono delta-behind">${fmt.format(item.score)}</div>
+                <div class="list-score mono">
+                  <div>${fmt.format(sc)}</div>
+                  ${deltaHtml}
+                </div>
               </div>
-            `
-          )
+            `;
+          })
           .join("");
+        sideList.scrollTop = 0;
+      }
+
+      function renderSidePanel() {
+        if (appState.sideView === "submissions" && appState.hasSubmissions && appState.submissionSummary) {
+          renderBestRuns(appState.submissionSummary);
+        } else if (appState.result) {
+          renderNearbyLeaderboard(appState.result);
+        }
       }
 
       function renderNearbyLeaderboard(result) {
@@ -2091,8 +2143,10 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, width, height);
 
-        const isRank = appState.chartMode === "rank" && appState.useRankMode;
-        const points = appState.points.filter((p) =>
+        const isRank = appState.chartMode === "rank";
+        const sourcePoints = appState.chartMode === "submissions" ? appState.submissionPoints : appState.historyPoints;
+        appState.points = sourcePoints;
+        const points = sourcePoints.filter((p) =>
           isRank ? numericValue(p.ranking) !== null : numericValue(p.score) !== null
         );
         appState.chartCoords = [];
@@ -2304,12 +2358,13 @@
 
           const c = coords[nearestIdx];
           const p = c.point;
-          const isRank = appState.chartMode === "rank" && appState.useRankMode;
+          const isRank = appState.chartMode === "rank";
           text("tt-time", p.fullLabel || p.label);
           text("tt-val", isRank ? `第 #${p.ranking} 名` : `${fmt.format(p.score)} 分`);
           const subParts = [];
           if (isRank && p.score != null) subParts.push(`分数 ${fmt.format(p.score)}`);
           if (!isRank && p.ranking != null) subParts.push(`排名 #${p.ranking}`);
+          if (p.deltaPrev != null) subParts.push(`较上次 ${signedFmt.format(p.deltaPrev)}`);
           if (p.total != null) subParts.push(`共 ${fmt.format(p.total)} 队`);
           text("tt-sub", subParts.join(" · ") || "快照记录");
 
@@ -2437,205 +2492,246 @@
 
         document.getElementById("source-link").href = result?.competition_url || "#";
 
-        // KPI Cards + Chart + Side Panel
-        if (hasSubmissions) {
-          const summary = summarizeSubmissions(submissions);
-          const best = summary.best;
-          const latest = summary.latest;
-          const scoredRate = summary.items.length ? summary.valid.length / summary.items.length : null;
+        // KPI Cards + Chart + Side Panel (live leaderboard + optional filtered submissions)
+        const rawHistory = (history?.items || []).filter(
+          (item) =>
+            String(item.competition_url_id || "") === String(result?.competition_url_id || "") &&
+            String(item.team || "").toLowerCase() === String(result?.team || "").toLowerCase() &&
+            item.found
+        );
+        const dedupedHistory = dedupeHistoryByRefresh(rawHistory);
+        const subSummary = hasSubmissions ? summarizeSubmissions(submissions) : null;
+        const hasValidSubmissions = Boolean(subSummary && subSummary.valid.length > 0);
+        appState.hasSubmissions = hasValidSubmissions;
+        appState.submissionSummary = subSummary;
 
-          setMetricCard(1, {
-            label: "当前榜单分数",
-            chip: "LIVE",
-            value: score === null ? "-" : fmt.format(score),
-            foot: `提交于 ${formatShortTime(target.submit_time)}`,
-          });
-          setMetricCard(2, {
-            label: "历史最高提交",
-            chip: "BEST",
-            chipClass: "green",
-            value: best ? fmt.format(best.score) : "-",
-            foot: best ? formatShortTime(best.submit_time, "+08:00") : "暂无有效记录",
-          });
-          setMetricCard(3, {
-            label: "最近一次提交",
-            chip: "LATEST",
+        const leaderRow = top[0] || null;
+        const leaderScore = numericValue(leaderRow?.score);
+        const gapToLeader = score !== null && leaderScore !== null ? score - leaderScore : null;
+        const ratioToLeader = score !== null && leaderScore ? score / leaderScore : null;
+
+        const cutoffRow = top[top.length - 1] || null;
+        const cutoffScore = numericValue(cutoffRow?.score);
+        const inTopRange = rank !== null && cutoffRow && rank <= Number(cutoffRow.ranking);
+
+        let card3 = {
+          label: `距 Top ${top.length || 20} 门槛`,
+          chip: "CUTOFF",
+          chipClass: "amber",
+          value: "-",
+          foot: "等待榜单数据",
+        };
+        if (inTopRange && rank > 1) {
+          const aboveRow = top.find((row) => Number(row.ranking) === rank - 1);
+          const aboveScore = numericValue(aboveRow?.score);
+          const gapAbove = score !== null && aboveScore !== null ? score - aboveScore : null;
+          card3 = {
+            label: `距上一名 #${rank - 1}`,
+            chip: "NEXT",
             chipClass: "amber",
-            value: latest ? (numericValue(latest.score) >= 0 ? fmt.format(latest.score) : latest.score) : "-",
-            foot: latest ? `${formatShortTime(latest.submit_time, "+08:00")} · ${latest.feedback || "-"}` : "暂无提交",
-          });
-          setMetricCard(4, {
-            label: "评分通过率",
-            chip: "QUALITY",
+            value: gapAbove === null ? "-" : signedFmt.format(gapAbove),
+            foot: aboveRow ? `#${aboveRow.ranking} ${aboveRow.team_name} · ${fmt.format(aboveScore)}` : "-",
+          };
+        } else if (inTopRange && rank === 1) {
+          const secondRow = top[1];
+          const secondScore = numericValue(secondRow?.score);
+          const lead = score !== null && secondScore !== null ? score - secondScore : null;
+          card3 = {
+            label: "领先第 2 名",
+            chip: "MARGIN",
             chipClass: "green",
-            value: scoredRate == null ? "-" : pctFmt.format(scoredRate),
-            foot: `${summary.valid.length} 次有效 · ${summary.failed} 次失败`,
-          });
-          document.getElementById("metric-2-bar-wrap").hidden = true;
-
-          text("chart-title", "提交分数趋势");
-          text("score-history-count", `${summary.valid.length} 次有效提交`);
-          document.getElementById("chart-mode-switch").hidden = true;
-          appState.useRankMode = false;
-          appState.chartMode = "score";
-          appState.points = summary.valid
-            .slice()
-            .reverse()
-            .map((item) => ({
-              score: Number(item.score),
-              ranking: null,
-              total: null,
-              label: formatShortTime(item.submit_time, "+08:00"),
-              fullLabel: formatFullTime(item.submit_time, "+08:00"),
-            }));
-          renderBestRuns(summary.valid);
-        } else {
-          const rawHistory = (history?.items || []).filter(
-            (item) =>
-              String(item.competition_url_id || "") === String(result?.competition_url_id || "") &&
-              String(item.team || "").toLowerCase() === String(result?.team || "").toLowerCase() &&
-              item.found
-          );
-          const dedupedHistory = dedupeHistoryByRefresh(rawHistory);
-
-          const leaderRow = top[0] || null;
-          const leaderScore = numericValue(leaderRow?.score);
-          const gapToLeader = score !== null && leaderScore !== null ? score - leaderScore : null;
-          const ratioToLeader = score !== null && leaderScore ? score / leaderScore : null;
-
-          const cutoffRow = top[top.length - 1] || null;
-          const cutoffScore = numericValue(cutoffRow?.score);
-          const inTopRange = rank !== null && cutoffRow && rank <= Number(cutoffRow.ranking);
-
-          let card3 = {
-            label: `距 Top ${top.length || 20} 门槛`,
+            value: lead === null ? "-" : signedFmt.format(lead),
+            foot: secondRow ? `#2 ${secondRow.team_name} · ${fmt.format(secondScore)}` : "当前榜首",
+          };
+        } else if (score !== null && cutoffScore !== null && cutoffRow) {
+          const diffPct = cutoffScore ? (score - cutoffScore) / cutoffScore : null;
+          card3 = {
+            label: `距 Top ${cutoffRow.ranking} 门槛`,
             chip: "CUTOFF",
             chipClass: "amber",
-            value: "-",
-            foot: "等待榜单数据",
+            value: signedFmt.format(score - cutoffScore),
+            foot: `#${cutoffRow.ranking} 分数 ${fmt.format(cutoffScore)}${diffPct !== null ? `（${ratioFmt.format(diffPct)}）` : ""}`,
           };
-          if (inTopRange && rank > 1) {
-            const aboveRow = top.find((row) => Number(row.ranking) === rank - 1);
-            const aboveScore = numericValue(aboveRow?.score);
-            const gapAbove = score !== null && aboveScore !== null ? score - aboveScore : null;
-            card3 = {
-              label: `距上一名 #${rank - 1}`,
-              chip: "NEXT",
-              chipClass: "amber",
-              value: gapAbove === null ? "-" : signedFmt.format(gapAbove),
-              foot: aboveRow ? `#${aboveRow.ranking} ${aboveRow.team_name} · ${fmt.format(aboveScore)}` : "-",
-            };
-          } else if (inTopRange && rank === 1) {
-            const secondRow = top[1];
-            const secondScore = numericValue(secondRow?.score);
-            const lead = score !== null && secondScore !== null ? score - secondScore : null;
-            card3 = {
-              label: "领先第 2 名",
-              chip: "MARGIN",
-              chipClass: "green",
-              value: lead === null ? "-" : signedFmt.format(lead),
-              foot: secondRow ? `#2 ${secondRow.team_name} · ${fmt.format(secondScore)}` : "当前榜首",
-            };
-          } else if (score !== null && cutoffScore !== null && cutoffRow) {
-            const diffPct = cutoffScore ? (score - cutoffScore) / cutoffScore : null;
-            card3 = {
-              label: `距 Top ${cutoffRow.ranking} 门槛`,
-              chip: "CUTOFF",
-              chipClass: "amber",
-              value: signedFmt.format(score - cutoffScore),
-              foot: `#${cutoffRow.ranking} 分数 ${fmt.format(cutoffScore)}${diffPct !== null ? `（${ratioFmt.format(diffPct)}）` : ""}`,
-            };
-          }
+        }
 
-          const trackedRanks = rawHistory.map((item) => numericValue(item.ranking)).filter((v) => v !== null);
-          const trackedScores = rawHistory.map((item) => numericValue(item.score)).filter((v) => v !== null);
-          const bestRank = trackedRanks.length ? Math.min(...trackedRanks) : rank;
-          const bestScore = trackedScores.length ? Math.max(...trackedScores) : score;
+        const relSubmit = formatRelativeTime(target.submit_time);
+        setMetricCard(1, {
+          label: "当前榜单分数",
+          chip: "LIVE",
+          value: score === null ? "-" : fmt.format(score),
+          foot: target.submit_time
+            ? `提交于 ${formatShortTime(target.submit_time)}${relSubmit ? `（${relSubmit}）` : ""}`
+            : "暂无提交时间",
+        });
 
-          const relSubmit = formatRelativeTime(target.submit_time);
-          setMetricCard(1, {
-            label: "当前榜单分数",
-            chip: "LIVE",
-            value: score === null ? "-" : fmt.format(score),
-            foot: target.submit_time
-              ? `提交于 ${formatShortTime(target.submit_time)}${relSubmit ? `（${relSubmit}）` : ""}`
-              : "暂无提交时间",
+        setMetricCard(2, {
+          label: "距榜首 #1",
+          chip: rank === 1 ? "FIRST" : "LEADER",
+          chipClass: rank === 1 ? "green" : "accent",
+          value: rank === 1 ? "当前第 1" : gapToLeader === null ? "-" : signedFmt.format(gapToLeader),
+          foot: leaderRow
+            ? `#1 分数 ${fmt.format(leaderScore)}${ratioToLeader ? ` · 已达 ${ratioFmt.format(ratioToLeader)}` : ""}`
+            : "暂无榜首数据",
+        });
+        if (ratioToLeader !== null && ratioToLeader > 0) {
+          document.getElementById("metric-2-bar-wrap").hidden = false;
+          document.getElementById("metric-2-bar").style.width = `${Math.min(100, ratioToLeader * 100).toFixed(2)}%`;
+        } else {
+          document.getElementById("metric-2-bar-wrap").hidden = true;
+        }
+
+        setMetricCard(3, card3);
+
+        const trackedRanks = rawHistory.map((item) => numericValue(item.ranking)).filter((v) => v !== null);
+        const trackedScores = rawHistory.map((item) => numericValue(item.score)).filter((v) => v !== null);
+        const bestRank = trackedRanks.length ? Math.min(...trackedRanks) : rank;
+        const bestTrackedScore = trackedScores.length ? Math.max(...trackedScores) : score;
+        const refreshCount = dedupedHistory.length || (result?.found ? 1 : 0);
+
+        if (hasValidSubmissions) {
+          const bestSubScore = numericValue(subSummary.best?.score);
+          const firstSubScore = numericValue(subSummary.earliest?.score);
+          const gain = bestSubScore !== null && firstSubScore !== null ? bestSubScore - firstSubScore : null;
+          setMetricCard(4, {
+            label: "高分提交次数",
+            chip: subSummary.minScore ? `>${fmt.format(subSummary.minScore / 1e8)}亿` : "VALID",
+            chipClass: "green",
+            value: `${fmt.format(subSummary.valid.length)} 次`,
+            foot:
+              gain !== null
+                ? `较首提 ${signedFmt.format(gain)} · 最佳排名 #${bestRank ?? "-"}`
+                : `最高 ${bestSubScore ? fmt.format(bestSubScore) : "-"}`,
           });
-
-          setMetricCard(2, {
-            label: "距榜首 #1",
-            chip: rank === 1 ? "FIRST" : "LEADER",
-            chipClass: rank === 1 ? "green" : "accent",
-            value: rank === 1 ? "当前第 1" : gapToLeader === null ? "-" : signedFmt.format(gapToLeader),
-            foot: leaderRow
-              ? `#1 分数 ${fmt.format(leaderScore)}${ratioToLeader ? ` · 已达 ${ratioFmt.format(ratioToLeader)}` : ""}`
-              : "暂无榜首数据",
-          });
-          if (ratioToLeader !== null && ratioToLeader > 0) {
-            document.getElementById("metric-2-bar-wrap").hidden = false;
-            document.getElementById("metric-2-bar").style.width = `${Math.min(100, ratioToLeader * 100).toFixed(2)}%`;
-          }
-
-          setMetricCard(3, card3);
-
-          const refreshCount = dedupedHistory.length || (result?.found ? 1 : 0);
+        } else {
           setMetricCard(4, {
             label: "追踪最佳排名",
             chip: "PEAK",
             chipClass: "green",
             value: bestRank !== null ? `#${fmt.format(bestRank)}` : "-",
             foot:
-              bestScore !== null
-                ? `最高分 ${fmt.format(bestScore)} · 已记录 ${refreshCount} 次榜更`
+              bestTrackedScore !== null
+                ? `最高分 ${fmt.format(bestTrackedScore)} · 已记录 ${refreshCount} 次榜更`
                 : "每 20 分钟自动追踪",
           });
-
-          const trendPoints = dedupedHistory.length
-            ? dedupedHistory.map((item) => ({
-                score: numericValue(item.score),
-                ranking: numericValue(item.ranking),
-                total: numericValue(item.total) ?? total,
-                label: formatShortTime(item.refresh_time || item.checked_at),
-                fullLabel: formatFullTime(item.refresh_time || item.checked_at),
-              }))
-            : result?.found
-              ? [
-                  {
-                    score,
-                    ranking: rank,
-                    total,
-                    label: formatShortTime(result.refresh_time || current.generated_at),
-                    fullLabel: formatFullTime(result.refresh_time || current.generated_at),
-                  },
-                ]
-              : [];
-
-          text("chart-title", "榜单趋势追踪");
-          text("score-history-count", `${trendPoints.length} 次榜单刷新`);
-          document.getElementById("chart-mode-switch").hidden = false;
-          appState.useRankMode = true;
-          appState.points = trendPoints;
-          renderNearbyLeaderboard(result);
         }
 
+        const historyPoints = dedupedHistory.length
+          ? dedupedHistory.map((item) => ({
+              score: numericValue(item.score),
+              ranking: numericValue(item.ranking),
+              total: numericValue(item.total) ?? total,
+              label: formatShortTime(item.refresh_time || item.checked_at),
+              fullLabel: formatFullTime(item.refresh_time || item.checked_at),
+            }))
+          : result?.found
+            ? [
+                {
+                  score,
+                  ranking: rank,
+                  total,
+                  label: formatShortTime(result.refresh_time || current.generated_at),
+                  fullLabel: formatFullTime(result.refresh_time || current.generated_at),
+                },
+              ]
+            : [];
+
+        const submissionPoints = hasValidSubmissions
+          ? subSummary.valid
+              .slice()
+              .reverse()
+              .map((item, idx, arr) => {
+                const sc = Number(item.score);
+                const prevSc = idx > 0 ? Number(arr[idx - 1].score) : null;
+                return {
+                  score: sc,
+                  ranking: null,
+                  total: null,
+                  deltaPrev: prevSc !== null ? sc - prevSc : null,
+                  label: formatShortTime(item.submit_time, "+08:00"),
+                  fullLabel: formatFullTime(item.submit_time, "+08:00"),
+                };
+              })
+          : [];
+
+        appState.historyPoints = historyPoints;
+        appState.submissionPoints = submissionPoints;
+
+        const chartSw = document.getElementById("chart-mode-switch");
+        const subModeBtn = chartSw.querySelector('[data-mode="submissions"]');
+        chartSw.hidden = false;
+        if (hasValidSubmissions) {
+          subModeBtn.hidden = false;
+          appState.chartMode = "submissions";
+        } else {
+          subModeBtn.hidden = true;
+          appState.chartMode = "score";
+        }
+        syncChartHeader();
+
+        const sideSw = document.getElementById("side-view-switch");
+        sideSw.hidden = !hasValidSubmissions;
+        appState.sideView = "nearby";
+        syncSideSwitch();
+
+        renderSidePanel();
         renderTopSection(result);
         drawTrendChart();
+      }
+
+      function syncChartHeader() {
+        const chartSw = document.getElementById("chart-mode-switch");
+        chartSw.querySelectorAll(".seg-btn").forEach((el) => {
+          const active = el.dataset.mode === appState.chartMode;
+          el.classList.toggle("active", active);
+          el.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        if (appState.chartMode === "submissions") {
+          const minScore = appState.submissionSummary?.minScore;
+          text("chart-title", "高分提交演进曲线");
+          text(
+            "chart-sub",
+            minScore ? `仅展示分数 > ${fmt.format(minScore)} 的提交 · 悬停查看单次变化` : "悬停查看单次提交详情"
+          );
+          text("score-history-count", `${appState.submissionPoints.length} 次高分提交`);
+        } else if (appState.chartMode === "rank") {
+          text("chart-title", "榜单排名趋势");
+          text("chart-sub", "排名越靠上代表名次越高 · 悬停查看单次刷新");
+          text("score-history-count", `${appState.historyPoints.length} 次榜单刷新`);
+        } else {
+          text("chart-title", "榜单分数趋势");
+          text("chart-sub", "基于 GitHub Actions 每 20 分钟自动抓取快照");
+          text("score-history-count", `${appState.historyPoints.length} 次榜单刷新`);
+        }
+      }
+
+      function syncSideSwitch() {
+        const sideSw = document.getElementById("side-view-switch");
+        sideSw.querySelectorAll(".seg-btn").forEach((el) => {
+          const active = el.dataset.side === appState.sideView;
+          el.classList.toggle("active", active);
+          el.setAttribute("aria-selected", active ? "true" : "false");
+        });
       }
 
       function setupSwitches() {
         const chartSw = document.getElementById("chart-mode-switch");
         chartSw.addEventListener("click", (event) => {
           const btn = event.target.closest(".seg-btn");
-          if (!btn || btn.dataset.mode === appState.chartMode) return;
+          if (!btn || btn.hidden || btn.dataset.mode === appState.chartMode) return;
           appState.chartMode = btn.dataset.mode;
-          chartSw.querySelectorAll(".seg-btn").forEach((el) => {
-            const active = el.dataset.mode === appState.chartMode;
-            el.classList.toggle("active", active);
-            el.setAttribute("aria-selected", active ? "true" : "false");
-          });
+          syncChartHeader();
           appState.hoverIndex = null;
           document.getElementById("chart-tooltip").classList.remove("visible");
           drawTrendChart();
+        });
+
+        const sideSw = document.getElementById("side-view-switch");
+        sideSw.addEventListener("click", (event) => {
+          const btn = event.target.closest(".seg-btn");
+          if (!btn || btn.dataset.side === appState.sideView) return;
+          appState.sideView = btn.dataset.side;
+          syncSideSwitch();
+          renderSidePanel();
         });
 
         const topSw = document.getElementById("top-view-switch");
