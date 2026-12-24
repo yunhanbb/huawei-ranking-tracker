@@ -1,30 +1,108 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Competition Ranking Tracker</title>
-    <link rel="icon" href="data:," />
+    <title>Huawei Ranking Tracker</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111827'/%3E%3Cpath d='M8 22l5.5-7.5 4.2 3.8L24 10' fill='none' stroke='%23ef4444' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
     <style>
       :root {
         color-scheme: light;
-        --bg: #f4f1ea;
+        --bg: #f4f2ec;
+        --bg-glow-1: rgba(201, 42, 55, 0.08);
+        --bg-glow-2: rgba(13, 116, 128, 0.08);
+        --dot-grid: rgba(17, 24, 39, 0.045);
         --surface: #ffffff;
-        --surface-2: #faf8f3;
-        --ink: #17202a;
-        --text: #273340;
-        --muted: #687789;
-        --line: #dde4ea;
-        --line-strong: #cbd6df;
-        --accent: #c5333e;
-        --teal: #08747f;
-        --green: #167a4d;
-        --amber: #a35d00;
-        --red-soft: #fff1f1;
-        --green-soft: #eef7f0;
-        --amber-soft: #fff4e5;
-        --teal-soft: #e8f6f6;
-        --shadow: 0 10px 24px rgba(28, 38, 48, 0.08);
+        --surface-2: #f8f7f3;
+        --surface-hover: #fbfaf7;
+        --glass: rgba(255, 255, 255, 0.82);
+        --ink: #111827;
+        --text: #1f2937;
+        --muted: #64748b;
+        --muted-soft: #94a3b8;
+        --line: #e5e7eb;
+        --line-strong: #cbd5e1;
+        --accent: #c92a37;
+        --accent-bright: #e0313f;
+        --accent-soft: #fef2f2;
+        --accent-border: #fecaca;
+        --teal: #0d7480;
+        --teal-soft: #e6f6f7;
+        --green: #15803d;
+        --green-soft: #ecfdf3;
+        --green-border: #bbf7d0;
+        --amber: #b45309;
+        --amber-soft: #fffbeb;
+        --gold: #d97706;
+        --silver: #64748b;
+        --bronze: #b45309;
+        --rank-bg: linear-gradient(145deg, #131b26 0%, #1d293a 58%, #2a1c24 100%);
+        --rank-border: rgba(255, 255, 255, 0.1);
+        --rank-ink: #f8fafc;
+        --rank-muted: #94a3b8;
+        --chart-grid: #e5e7eb;
+        --chart-axis: #64748b;
+        --bar-default: linear-gradient(180deg, #6b909c 0%, #9ab4be 100%);
+        --bar-default-hover: linear-gradient(180deg, #0d7480 0%, #3d9ca6 100%);
+        --bar-gold: linear-gradient(180deg, #e09f24 0%, #f1c453 100%);
+        --bar-silver: linear-gradient(180deg, #7d8fa3 0%, #aebbc9 100%);
+        --bar-bronze: linear-gradient(180deg, #c27849 0%, #dfa076 100%);
+        --bar-target: linear-gradient(180deg, #c92a37 0%, #e85560 100%);
+        --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+        --shadow-md: 0 10px 30px -10px rgba(15, 23, 42, 0.1), 0 2px 6px rgba(15, 23, 42, 0.04);
+        --shadow-lg: 0 20px 45px -18px rgba(15, 23, 42, 0.22);
+        --radius-sm: 8px;
+        --radius-md: 14px;
+        --radius-lg: 18px;
+        --font-sans:
+          "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", ui-sans-serif, system-ui,
+          -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-mono:
+          "JetBrains Mono", "SF Mono", Menlo, Monaco, Consolas, ui-monospace, monospace;
+      }
+
+      [data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #0b1017;
+        --bg-glow-1: rgba(224, 49, 63, 0.14);
+        --bg-glow-2: rgba(20, 184, 166, 0.11);
+        --dot-grid: rgba(148, 163, 184, 0.06);
+        --surface: #121923;
+        --surface-2: #17202d;
+        --surface-hover: #1b2636;
+        --glass: rgba(18, 25, 35, 0.86);
+        --ink: #f1f5f9;
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --muted-soft: #64748b;
+        --line: #233042;
+        --line-strong: #33455e;
+        --accent: #f25461;
+        --accent-bright: #ff6b77;
+        --accent-soft: rgba(242, 84, 97, 0.13);
+        --accent-border: rgba(242, 84, 97, 0.34);
+        --teal: #2dd4bf;
+        --teal-soft: rgba(45, 212, 191, 0.12);
+        --green: #34d399;
+        --green-soft: rgba(52, 211, 153, 0.13);
+        --green-border: rgba(52, 211, 153, 0.32);
+        --amber: #fbbf24;
+        --amber-soft: rgba(251, 191, 36, 0.12);
+        --rank-bg: linear-gradient(145deg, #192334 0%, #151c29 55%, #2b1821 100%);
+        --rank-border: rgba(242, 84, 97, 0.24);
+        --rank-ink: #f8fafc;
+        --rank-muted: #94a3b8;
+        --chart-grid: #223044;
+        --chart-axis: #94a3b8;
+        --bar-default: linear-gradient(180deg, #3b6070 0%, #27404d 100%);
+        --bar-default-hover: linear-gradient(180deg, #2dd4bf 0%, #0d7480 100%);
+        --bar-gold: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+        --bar-silver: linear-gradient(180deg, #94a3b8 0%, #475569 100%);
+        --bar-bronze: linear-gradient(180deg, #d97706 0%, #92400e 100%);
+        --bar-target: linear-gradient(180deg, #f25461 0%, #be123c 100%);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+        --shadow-md: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+        --shadow-lg: 0 22px 48px -18px rgba(0, 0, 0, 0.72);
       }
 
       * {
@@ -33,16 +111,22 @@
 
       html {
         background: var(--bg);
+        scroll-behavior: smooth;
       }
 
       body {
         margin: 0;
         min-height: 100vh;
-        background: var(--bg);
+        background-color: var(--bg);
+        background-image:
+          radial-gradient(ellipse 75% 45% at 15% -5%, var(--bg-glow-1), transparent 65%),
+          radial-gradient(ellipse 65% 45% at 88% 0%, var(--bg-glow-2), transparent 65%),
+          radial-gradient(var(--dot-grid) 1px, transparent 1px);
+        background-size: 100% 100%, 100% 100%, 24px 24px;
         color: var(--text);
-        font-family:
-          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-          sans-serif;
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        transition: background-color 0.25s ease, color 0.25s ease;
       }
 
       a {
@@ -50,18 +134,81 @@
         text-decoration: none;
       }
 
-      .page {
-        width: min(1180px, calc(100% - 32px));
-        margin: 0 auto;
-        padding: 28px 0 44px;
+      button {
+        font-family: inherit;
       }
 
+      .mono {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .page {
+        width: min(1200px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 22px 0 48px;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes pulseDot {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 rgba(21, 128, 61, 0.42);
+        }
+        65% {
+          box-shadow: 0 0 0 7px rgba(21, 128, 61, 0);
+        }
+      }
+
+      .anim-in {
+        animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .delay-1 {
+        animation-delay: 0.05s;
+      }
+      .delay-2 {
+        animation-delay: 0.1s;
+      }
+      .delay-3 {
+        animation-delay: 0.15s;
+      }
+      .delay-4 {
+        animation-delay: 0.2s;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .anim-in {
+          animation: none;
+        }
+        .live-dot {
+          animation: none !important;
+        }
+      }
+
+      /* Top Navigation */
       .topbar {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 18px;
-        margin-bottom: 20px;
+        gap: 16px;
+        margin-bottom: 18px;
+        padding: 10px 14px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        background: var(--glass);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        box-shadow: var(--shadow-sm);
       }
 
       .brand {
@@ -72,138 +219,289 @@
       }
 
       .mark {
-        width: 40px;
-        height: 40px;
-        border-radius: 8px;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
         display: grid;
         place-items: center;
-        background: var(--ink);
+        background: linear-gradient(135deg, #111827 0%, #2b1d24 100%);
         color: #fff;
-        font-weight: 850;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 10px rgba(17, 24, 39, 0.18);
         flex: 0 0 auto;
       }
 
       .brand-title {
         margin: 0;
         color: var(--ink);
-        font-size: 18px;
+        font-size: 16px;
+        font-weight: 800;
         line-height: 1.2;
-        letter-spacing: 0;
+        letter-spacing: -0.01em;
       }
 
       .brand-meta {
         margin: 2px 0 0;
         color: var(--muted);
-        font-size: 13px;
-        line-height: 1.35;
+        font-size: 12px;
+        line-height: 1.3;
       }
 
       .actions {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
         flex: 0 0 auto;
       }
 
-      .status {
+      .status-pill {
         display: inline-flex;
         align-items: center;
-        gap: 9px;
+        gap: 8px;
         min-height: 36px;
         padding: 0 12px;
         border: 1px solid var(--line);
-        border-radius: 8px;
-        background: rgba(255, 255, 255, 0.74);
+        border-radius: 10px;
+        background: var(--surface-2);
         color: var(--muted);
-        font-size: 13px;
+        font-size: 12.5px;
+        font-weight: 550;
         white-space: nowrap;
       }
 
-      .dot {
-        width: 9px;
-        height: 9px;
+      .live-dot {
+        width: 8px;
+        height: 8px;
         border-radius: 50%;
         background: var(--green);
-        box-shadow: 0 0 0 4px rgba(22, 122, 77, 0.13);
+        animation: pulseDot 2.4s infinite;
+        flex: 0 0 auto;
       }
 
-      .button-link {
+      .live-dot.warn {
+        background: var(--amber);
+        animation: none;
+      }
+
+      .icon-btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-height: 36px;
-        padding: 0 13px;
-        border: 1px solid var(--line-strong);
-        border-radius: 8px;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 10px;
         background: var(--surface);
         color: var(--ink);
+        cursor: pointer;
+        transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.15s ease;
+      }
+
+      .icon-btn:hover {
+        border-color: var(--line-strong);
+        background: var(--surface-2);
+        transform: translateY(-1px);
+      }
+
+      .cta-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 0 14px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        background: var(--ink);
+        color: var(--bg);
         font-size: 13px;
+        font-weight: 650;
+        transition: opacity 0.18s ease, transform 0.15s ease;
+      }
+
+      [data-theme="dark"] .cta-link {
+        background: #f1f5f9;
+        color: #0b1017;
+      }
+
+      .cta-link:hover {
+        opacity: 0.9;
+        transform: translateY(-1px);
+      }
+
+      /* Hero Spotlight */
+      .hero {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 290px;
+        gap: 24px;
+        align-items: stretch;
+        padding: 26px;
+        margin-bottom: 16px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+      }
+
+      .hero::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--accent) 0%, var(--teal) 55%, transparent 100%);
+      }
+
+      .hero-main {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-width: 0;
+      }
+
+      .eyebrow-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        border: 1px solid var(--accent-border);
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+
+      .stage-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--teal-soft);
+        color: var(--teal);
+        font-size: 12px;
         font-weight: 700;
       }
 
-      .button-link:hover {
-        border-color: var(--ink);
-      }
-
-      .hero {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 24px;
-        align-items: end;
-        padding: 24px;
-        margin-bottom: 16px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: var(--surface);
-        box-shadow: var(--shadow);
+      .countdown-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--amber-soft);
+        color: var(--amber);
+        font-size: 12px;
+        font-weight: 700;
       }
 
       h1 {
         margin: 0;
         color: var(--ink);
-        font-size: 36px;
-        line-height: 1.06;
-        letter-spacing: 0;
+        font-size: 30px;
+        font-weight: 850;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
         overflow-wrap: anywhere;
       }
 
-      .subtitle {
-        max-width: 760px;
-        margin: 10px 0 0;
-        color: var(--muted);
-        font-size: 15px;
-        line-height: 1.6;
-      }
-
-      .hero-tags {
+      .team-identity {
         display: flex;
+        align-items: center;
         flex-wrap: wrap;
-        gap: 8px;
-        margin-top: 16px;
+        gap: 10px;
+        margin-top: 14px;
       }
 
-      .tag {
+      .team-chip {
         display: inline-flex;
         align-items: center;
-        min-height: 28px;
-        padding: 0 10px;
+        gap: 8px;
+        padding: 6px 12px;
         border: 1px solid var(--line);
-        border-radius: 8px;
+        border-radius: 10px;
         background: var(--surface-2);
-        color: var(--muted);
-        font-size: 13px;
-        font-weight: 650;
+        color: var(--ink);
+        font-size: 13.5px;
+        font-weight: 700;
       }
 
-      .rank-tile {
-        min-width: 210px;
-        padding: 18px;
-        border: 1px solid #f0c3c7;
-        border-radius: 8px;
-        background: var(--red-soft);
+      .team-chip-label {
+        color: var(--muted);
+        font-size: 11.5px;
+        font-weight: 600;
+      }
+
+      .user-handle {
+        color: var(--teal);
+        font-size: 12.5px;
+        font-weight: 700;
+      }
+
+      .hero-meta-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px dashed var(--line);
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .hero-meta-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .hero-meta-item strong {
+        color: var(--ink);
+        font-weight: 700;
+      }
+
+      /* Sculpted Dark Rank Card */
+      .rank-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 20px 22px;
+        border: 1px solid var(--rank-border);
+        border-radius: var(--radius-md);
+        background: var(--rank-bg);
+        color: var(--rank-ink);
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+      }
+
+      .rank-card::after {
+        content: "";
+        position: absolute;
+        width: 180px;
+        height: 180px;
+        right: -60px;
+        top: -60px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(224, 49, 63, 0.28) 0%, transparent 70%);
+        pointer-events: none;
       }
 
       .rank-head {
+        position: relative;
+        z-index: 1;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -211,52 +509,125 @@
       }
 
       .rank-label {
-        color: var(--muted);
-        font-size: 13px;
+        color: var(--rank-muted);
+        font-size: 12px;
         font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
       }
 
       .delta-pill {
         display: inline-flex;
         align-items: center;
-        min-height: 22px;
-        padding: 0 8px;
+        gap: 3px;
+        padding: 3px 9px;
         border-radius: 999px;
-        background: rgba(255, 255, 255, 0.85);
-        border: 1px solid var(--line);
-        color: var(--muted);
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: #cbd5e1;
         font-size: 12px;
-        font-weight: 800;
-        font-variant-numeric: tabular-nums;
+        font-weight: 750;
       }
 
       .delta-pill.up {
-        border-color: #b7e2c8;
-        background: var(--green-soft);
-        color: var(--green);
+        background: rgba(52, 211, 153, 0.16);
+        border-color: rgba(52, 211, 153, 0.35);
+        color: #6ee7b7;
       }
 
       .delta-pill.down {
-        border-color: #f3c4c7;
-        background: #ffe7e8;
-        color: var(--accent);
+        background: rgba(248, 113, 113, 0.18);
+        border-color: rgba(248, 113, 113, 0.36);
+        color: #fca5a5;
+      }
+
+      .rank-main {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin: 14px 0 12px;
       }
 
       .rank-number {
-        margin-top: 8px;
-        color: var(--accent);
-        font-size: 52px;
-        line-height: 0.95;
+        font-size: 56px;
+        line-height: 0.94;
         font-weight: 900;
-        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.03em;
+        background: linear-gradient(180deg, #ffffff 15%, #e2e8f0 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
       }
 
-      .rank-note {
-        margin-top: 10px;
-        color: var(--muted);
-        font-size: 13px;
+      .rank-denom {
+        color: var(--rank-muted);
+        font-size: 15px;
+        font-weight: 600;
       }
 
+      .percentile-block {
+        position: relative;
+        z-index: 1;
+      }
+
+      .percentile-track {
+        position: relative;
+        height: 7px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        overflow: visible;
+      }
+
+      .percentile-top20 {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        border-radius: 999px 0 0 999px;
+        background: linear-gradient(90deg, rgba(245, 158, 11, 0.75), rgba(242, 84, 97, 0.65));
+      }
+
+      .percentile-fill {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #38bdf8, #2dd4bf);
+        opacity: 0.55;
+      }
+
+      .percentile-marker {
+        position: absolute;
+        top: 50%;
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        background: #ff5c6c;
+        border: 2.5px solid #ffffff;
+        transform: translate(-50%, -50%);
+        box-shadow: 0 0 10px rgba(255, 92, 108, 0.75);
+        transition: left 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .percentile-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-top: 9px;
+        color: var(--rank-muted);
+        font-size: 12px;
+      }
+
+      .percentile-foot strong {
+        color: #f8fafc;
+        font-weight: 700;
+      }
+
+      /* 4 KPI Cards */
       .metrics {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -264,68 +635,111 @@
         margin-bottom: 16px;
       }
 
-      .metric,
-      .panel {
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: var(--surface);
-        box-shadow: 0 1px 2px rgba(28, 38, 48, 0.05);
-      }
-
       .metric {
-        min-height: 112px;
-        padding: 15px;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 126px;
+        padding: 16px 18px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+        box-shadow: var(--shadow-sm);
+        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
       }
 
-      .metric-label {
+      .metric:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--line-strong);
+      }
+
+      .metric-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
-        color: var(--muted);
-        font-size: 12px;
-        font-weight: 800;
-        text-transform: uppercase;
+        gap: 8px;
       }
 
-      .metric-value {
-        margin-top: 12px;
-        color: var(--ink);
-        font-size: 28px;
-        line-height: 1;
-        font-weight: 880;
-        overflow-wrap: anywhere;
-      }
-
-      .metric-foot {
-        margin-top: 10px;
+      .metric-label {
         color: var(--muted);
-        font-size: 13px;
-        line-height: 1.35;
+        font-size: 12.5px;
+        font-weight: 700;
       }
 
       .chip {
         display: inline-flex;
         align-items: center;
-        min-height: 22px;
-        padding: 0 8px;
-        border-radius: 8px;
+        padding: 2px 8px;
+        border-radius: 999px;
         background: var(--teal-soft);
         color: var(--teal);
-        font-size: 12px;
-        font-weight: 800;
-        text-transform: lowercase;
+        font-size: 11px;
+        font-weight: 750;
       }
 
+      .chip.accent {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .chip.amber {
+        background: var(--amber-soft);
+        color: var(--amber);
+      }
+
+      .chip.green {
+        background: var(--green-soft);
+        color: var(--green);
+      }
+
+      .metric-value {
+        margin: 10px 0 8px;
+        color: var(--ink);
+        font-size: 27px;
+        line-height: 1.05;
+        font-weight: 850;
+        letter-spacing: -0.02em;
+        overflow-wrap: anywhere;
+      }
+
+      .metric-foot {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.4;
+      }
+
+      .mini-progress {
+        margin-top: 8px;
+        height: 4px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        overflow: hidden;
+      }
+
+      .mini-progress > span {
+        display: block;
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--teal), var(--accent));
+        transition: width 0.5s ease;
+      }
+
+      /* Main Grid Panels */
       .history-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1.25fr) minmax(340px, 0.75fr);
+        grid-template-columns: minmax(0, 1.22fr) minmax(350px, 0.78fr);
         gap: 16px;
         align-items: stretch;
         margin-bottom: 16px;
       }
 
       .panel {
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        box-shadow: var(--shadow-sm);
         overflow: hidden;
       }
 
@@ -334,31 +748,33 @@
         flex-direction: column;
       }
 
-      .panel + .panel {
-        margin-top: 16px;
-      }
-
-      .history-grid > .panel + .panel {
-        margin-top: 0;
-      }
-
       .panel-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 14px;
-        min-height: 58px;
-        padding: 15px 18px;
+        gap: 12px;
+        min-height: 60px;
+        padding: 14px 20px;
         border-bottom: 1px solid var(--line);
         background: var(--surface);
+      }
+
+      .panel-title-wrap {
+        min-width: 0;
       }
 
       .panel-head h2 {
         margin: 0;
         color: var(--ink);
-        font-size: 17px;
-        line-height: 1.2;
-        letter-spacing: 0;
+        font-size: 16px;
+        font-weight: 800;
+        line-height: 1.25;
+      }
+
+      .panel-sub {
+        margin: 2px 0 0;
+        color: var(--muted);
+        font-size: 12px;
       }
 
       .panel-head-right {
@@ -371,204 +787,206 @@
 
       .panel-kicker {
         color: var(--muted);
-        font-size: 13px;
+        font-size: 12.5px;
+        font-weight: 600;
         white-space: nowrap;
       }
 
-      .mode-switch {
+      .segmented {
         display: inline-flex;
-        padding: 2px;
+        padding: 3px;
         border: 1px solid var(--line);
-        border-radius: 8px;
+        border-radius: 10px;
         background: var(--surface-2);
       }
 
-      .mode-switch[hidden] {
+      .segmented[hidden] {
         display: none;
       }
 
-      .mode-btn {
+      .seg-btn {
         border: 0;
-        border-radius: 6px;
-        padding: 4px 10px;
+        border-radius: 7px;
+        padding: 5px 12px;
         background: transparent;
         color: var(--muted);
-        font: inherit;
         font-size: 12px;
-        font-weight: 750;
+        font-weight: 700;
         cursor: pointer;
+        transition: background-color 0.18s ease, color 0.18s ease;
       }
 
-      .mode-btn.active {
+      .seg-btn.active {
         background: var(--ink);
-        color: #fff;
+        color: var(--bg);
       }
 
+      [data-theme="dark"] .seg-btn.active {
+        background: #f1f5f9;
+        color: #0b1017;
+      }
+
+      /* Interactive Trend Chart */
       .chart-wrap {
+        position: relative;
         flex: 1;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        padding: 12px 14px 16px;
+        padding: 14px 16px 16px;
+      }
+
+      .canvas-box {
+        position: relative;
+        width: 100%;
+        flex: 1;
+        min-height: 288px;
       }
 
       canvas {
         width: 100%;
-        height: 292px;
+        height: 296px;
         display: block;
+        cursor: crosshair;
+      }
+
+      .chart-tooltip {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        z-index: 5;
+        min-width: 170px;
+        padding: 10px 12px;
+        border: 1px solid var(--line-strong);
+        border-radius: 10px;
+        background: var(--glass);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow: var(--shadow-md);
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(4px);
+        transition: opacity 0.14s ease, transform 0.14s ease;
+      }
+
+      .chart-tooltip.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .tt-time {
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+
+      .tt-val {
+        color: var(--ink);
+        font-size: 16px;
+        font-weight: 850;
+      }
+
+      .tt-sub {
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: 11.5px;
       }
 
       .chart-caption {
         display: flex;
         justify-content: space-between;
+        align-items: center;
         gap: 12px;
         margin: 8px 4px 0;
-        color: var(--muted);
-        font-size: 12px;
-      }
-
-      .ranking-bars {
-        padding: 18px 18px 20px;
-      }
-
-      .bar-scale {
-        display: flex;
-        justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 10px;
-        color: var(--muted);
-        font-size: 12px;
-      }
-
-      .bar-chart {
-        display: grid;
-        grid-template-columns: repeat(var(--bar-count), minmax(14px, 1fr));
-        align-items: end;
-        gap: 2px;
-        height: 230px;
-        padding: 12px 0 0;
+        padding-top: 10px;
         border-top: 1px solid var(--line);
-        border-bottom: 1px solid var(--line-strong);
-        background: var(--surface-2);
-      }
-
-      .bar-item {
-        position: relative;
-        display: flex;
-        align-items: end;
-        justify-content: center;
-        height: 100%;
-        min-width: 0;
-      }
-
-      .bar {
-        width: 100%;
-        min-height: 18px;
-        height: var(--height);
-        border-radius: 4px 4px 0 0;
-        background: #9fb6c0;
-        border: 1px solid rgba(8, 116, 127, 0.2);
-        border-bottom: 0;
-      }
-
-      .bar-item.target .bar {
-        background: var(--accent);
-        border-color: var(--accent);
-      }
-
-      .bar-item.target::before {
-        content: attr(data-score);
-        position: absolute;
-        top: -2px;
-        left: 50%;
-        transform: translate(-50%, -100%);
-        padding: 3px 7px;
-        border-radius: 8px;
-        background: var(--accent);
-        color: #fff;
-        font-size: 11px;
-        font-weight: 850;
-        white-space: nowrap;
-      }
-
-      .bar-item.target::after {
-        content: "";
-        position: absolute;
-        inset: -8px -2px 0;
-        border: 1px solid rgba(197, 51, 62, 0.35);
-        border-bottom: 0;
-        border-radius: 6px 6px 0 0;
-        pointer-events: none;
-      }
-
-      .rank-axis {
-        display: grid;
-        grid-template-columns: repeat(var(--bar-count), minmax(14px, 1fr));
-        gap: 2px;
-        margin-top: 8px;
-        color: var(--muted);
-        font-size: 11px;
-        font-weight: 800;
-        text-align: center;
-      }
-
-      .rank-axis span {
-        min-width: 0;
-      }
-
-      .rank-axis .target {
-        color: var(--accent);
-      }
-
-      .bar-legend {
-        display: flex;
-        justify-content: space-between;
-        gap: 12px;
-        flex-wrap: wrap;
-        margin-top: 14px;
         color: var(--muted);
         font-size: 12px;
       }
 
-      .mono {
-        font-variant-numeric: tabular-nums;
+      /* Nearby Leaderboard */
+      .next-goal-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 18px;
+        border-bottom: 1px solid var(--line);
+        background: var(--surface-2);
+        font-size: 12.5px;
+        color: var(--muted);
       }
 
-      .score-ok {
-        color: var(--green);
+      .next-goal-banner[hidden] {
+        display: none;
+      }
+
+      .next-goal-banner strong {
+        color: var(--ink);
+      }
+
+      .next-goal-delta {
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
         font-weight: 800;
-      }
-
-      .score-gap {
-        color: var(--amber);
-        font-weight: 750;
+        font-size: 12px;
+        white-space: nowrap;
       }
 
       .compact-list {
         flex: 1;
-        padding: 8px 14px 12px;
+        padding: 8px 12px 12px;
         max-height: 368px;
         overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: var(--line-strong) transparent;
       }
 
       .list-row {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 12px;
+        grid-template-columns: 44px minmax(0, 1fr) auto;
+        gap: 10px;
         align-items: center;
         padding: 9px 10px;
-        border-bottom: 1px solid var(--line);
-        border-radius: 6px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        transition: background-color 0.14s ease;
       }
 
-      .list-row:last-child {
-        border-bottom: 0;
+      .list-row + .list-row {
+        margin-top: 2px;
+      }
+
+      .list-row:hover {
+        background: var(--surface-hover);
       }
 
       .list-row.is-target {
-        background: var(--red-soft);
-        border: 1px solid #f0c3c7;
-        margin: 2px 0;
+        background: var(--accent-soft);
+        border-color: var(--accent-border);
+        box-shadow: inset 3px 0 0 var(--accent);
+      }
+
+      .rank-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 40px;
+        height: 26px;
+        padding: 0 6px;
+        border-radius: 8px;
+        background: var(--surface-2);
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .list-row.is-target .rank-pill {
+        background: var(--accent);
+        color: #fff;
       }
 
       .list-title {
@@ -577,7 +995,7 @@
         gap: 6px;
         color: var(--ink);
         font-size: 13px;
-        font-weight: 800;
+        font-weight: 750;
         min-width: 0;
       }
 
@@ -585,16 +1003,6 @@
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-      }
-
-      .rank-badge {
-        flex: 0 0 auto;
-        color: var(--muted);
-        font-variant-numeric: tabular-nums;
-      }
-
-      .list-row.is-target .rank-badge {
-        color: var(--accent);
       }
 
       .you-badge {
@@ -605,20 +1013,19 @@
         color: #fff;
         font-size: 10px;
         font-weight: 800;
-        text-transform: uppercase;
       }
 
       .list-meta {
         margin-top: 2px;
         color: var(--muted);
         font-size: 11px;
-        line-height: 1.35;
       }
 
       .list-score {
         text-align: right;
         font-size: 13px;
-        font-weight: 850;
+        font-weight: 800;
+        color: var(--ink);
       }
 
       .list-delta {
@@ -627,24 +1034,289 @@
         font-weight: 700;
       }
 
+      .delta-ahead {
+        color: var(--amber);
+      }
+
+      .delta-behind {
+        color: var(--green);
+      }
+
+      /* Top 20 Section (Bars + Table) */
+      .ranking-bars {
+        padding: 18px 20px 20px;
+      }
+
+      .bar-inspector {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+        padding: 10px 14px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface-2);
+        font-size: 12.5px;
+      }
+
+      .bar-inspector-main {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        color: var(--ink);
+        font-weight: 700;
+      }
+
+      .bar-inspector-meta {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .bar-chart {
+        display: grid;
+        grid-template-columns: repeat(var(--bar-count), minmax(14px, 1fr));
+        align-items: end;
+        gap: 5px;
+        height: 224px;
+        padding: 16px 8px 0;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background:
+          linear-gradient(to bottom, transparent 24%, var(--line) 25%, transparent 25.5%),
+          linear-gradient(to bottom, transparent 49%, var(--line) 50%, transparent 50.5%),
+          linear-gradient(to bottom, transparent 74%, var(--line) 75%, transparent 75.5%),
+          var(--surface-2);
+      }
+
+      .bar-item {
+        position: relative;
+        display: flex;
+        align-items: end;
+        justify-content: center;
+        height: 100%;
+        min-width: 0;
+        cursor: pointer;
+      }
+
+      .bar {
+        width: 100%;
+        min-height: 20px;
+        height: var(--height);
+        border-radius: 6px 6px 2px 2px;
+        background: var(--bar-default);
+        transition: transform 0.16s ease, filter 0.16s ease, background 0.16s ease;
+        transform-origin: bottom;
+      }
+
+      .bar-item.rank-1 .bar {
+        background: var(--bar-gold);
+      }
+      .bar-item.rank-2 .bar {
+        background: var(--bar-silver);
+      }
+      .bar-item.rank-3 .bar {
+        background: var(--bar-bronze);
+      }
+      .bar-item.target .bar {
+        background: var(--bar-target);
+      }
+
+      .bar-item:hover .bar,
+      .bar-item.active .bar {
+        transform: scaleY(1.03);
+        filter: brightness(1.08);
+      }
+
+      .bar-item.active::after {
+        content: "";
+        position: absolute;
+        bottom: -7px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+
+      .rank-axis {
+        display: grid;
+        grid-template-columns: repeat(var(--bar-count), minmax(14px, 1fr));
+        gap: 5px;
+        padding: 0 8px;
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 750;
+        text-align: center;
+      }
+
+      .rank-axis span {
+        min-width: 0;
+        cursor: pointer;
+        border-radius: 4px;
+        padding: 2px 0;
+      }
+
+      .rank-axis span.target,
+      .rank-axis span.active {
+        color: var(--accent);
+        font-weight: 850;
+      }
+
+      .bar-legend {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 12.5px;
+      }
+
+      .target-callout {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 10px;
+        border-radius: 8px;
+        background: var(--accent-soft);
+        border: 1px solid var(--accent-border);
+        color: var(--accent);
+        font-weight: 700;
+        font-size: 12px;
+      }
+
+      /* Top 20 Table View */
+      .table-scroll {
+        width: 100%;
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        min-width: 660px;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        padding: 12px 18px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        vertical-align: middle;
+        font-size: 13.5px;
+      }
+
+      th {
+        color: var(--muted);
+        background: var(--surface-2);
+        font-size: 11.5px;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+      }
+
+      tbody tr {
+        transition: background-color 0.12s ease;
+      }
+
+      tbody tr:hover {
+        background: var(--surface-hover);
+      }
+
+      tbody tr.is-target {
+        background: var(--accent-soft);
+      }
+
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .medal {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 28px;
+        height: 24px;
+        padding: 0 7px;
+        border-radius: 7px;
+        background: var(--surface-2);
+        color: var(--muted);
+        font-weight: 800;
+        font-size: 12px;
+      }
+
+      .medal.m1 {
+        background: linear-gradient(135deg, #f59e0b, #fbbf24);
+        color: #1f1300;
+      }
+      .medal.m2 {
+        background: linear-gradient(135deg, #94a3b8, #cbd5e1);
+        color: #0f172a;
+      }
+      .medal.m3 {
+        background: linear-gradient(135deg, #c27849, #e5a97c);
+        color: #241004;
+      }
+
+      .team-cell-name {
+        color: var(--ink);
+        font-weight: 700;
+      }
+
+      .team-cell-user {
+        margin-left: 6px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      .td-right {
+        text-align: right;
+      }
+
+      /* Footer */
+      .footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 22px;
+        padding: 0 4px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .footer a {
+        color: var(--ink);
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-color: var(--line-strong);
+      }
+
       .empty,
       .error {
-        padding: 20px;
+        padding: 24px;
         color: var(--muted);
+        text-align: center;
+        font-size: 13.5px;
       }
 
       .error {
-        color: #9b1c1f;
+        color: var(--accent);
       }
 
-      @media (max-width: 920px) {
+      @media (max-width: 960px) {
         .hero,
         .history-grid {
           grid-template-columns: 1fr;
-        }
-
-        .rank-tile {
-          min-width: 0;
         }
 
         .metrics {
@@ -658,32 +1330,35 @@
 
       @media (max-width: 640px) {
         .page {
-          width: min(100% - 22px, 1180px);
-          padding-top: 18px;
+          width: min(100% - 20px, 1200px);
+          padding-top: 14px;
         }
 
-        .topbar,
-        .actions {
-          align-items: stretch;
+        .topbar {
           flex-direction: column;
+          align-items: stretch;
+          gap: 10px;
         }
 
-        .actions,
-        .status,
-        .button-link {
-          width: 100%;
+        .actions {
+          justify-content: space-between;
+          flex-wrap: wrap;
         }
 
-        .button-link {
-          justify-content: center;
-        }
-
-        h1 {
-          font-size: 29px;
+        .status-pill {
+          flex: 1;
         }
 
         .hero {
           padding: 18px;
+        }
+
+        h1 {
+          font-size: 23px;
+        }
+
+        .rank-number {
+          font-size: 46px;
         }
 
         .metrics {
@@ -691,31 +1366,37 @@
         }
 
         .metric {
-          min-height: 92px;
+          min-height: 100px;
         }
 
         .panel-head {
+          padding: 14px 16px;
           align-items: flex-start;
           flex-direction: column;
         }
 
         .panel-head-right {
-          justify-content: flex-start;
+          width: 100%;
+          justify-content: space-between;
         }
 
         canvas {
-          height: 250px;
+          height: 246px;
         }
 
         .ranking-bars {
-          padding: 16px 12px 18px;
+          padding: 14px 12px 16px;
         }
 
         .bar-chart {
-          height: 190px;
+          height: 184px;
+          gap: 2px;
+          padding: 12px 4px 0;
         }
 
-        .bar-item.target::before {
+        .rank-axis {
+          gap: 2px;
+          padding: 0 4px;
           font-size: 10px;
         }
       }
@@ -723,136 +1404,243 @@
   </head>
   <body>
     <main class="page">
-      <nav class="topbar" aria-label="status and links">
+      <nav class="topbar anim-in" aria-label="状态与快捷入口">
         <div class="brand">
-          <div class="mark">R</div>
+          <div class="mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+              <polyline points="16 7 22 7 22 13" />
+            </svg>
+          </div>
           <div>
-            <p class="brand-title">Competition Ranking Tracker</p>
-            <p class="brand-meta">Huawei Cloud competition monitor</p>
+            <p class="brand-title">Huawei Ranking Tracker</p>
+            <p class="brand-meta">华为云算法挑战赛实时榜单看板 · 每 20 分钟自动同步</p>
           </div>
         </div>
         <div class="actions">
-          <div class="status"><span class="dot"></span><span id="generated">Waiting</span></div>
-          <a class="button-link" id="source-link" href="#" target="_blank" rel="noreferrer">Open Source Page</a>
+          <div class="status-pill">
+            <span class="live-dot" id="live-dot"></span>
+            <span id="generated">正在加载数据...</span>
+          </div>
+          <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换浅色/深色主题" title="切换主题">
+            <svg id="theme-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+          <a class="cta-link" id="source-link" href="#" target="_blank" rel="noreferrer">
+            官方榜单
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 17L17 7" />
+              <path d="M7 7h10v10" />
+            </svg>
+          </a>
         </div>
       </nav>
 
-      <section class="hero" aria-label="tracked team">
-        <div>
-          <h1 id="team-title">Loading team...</h1>
-          <p class="subtitle" id="subtitle">Loading competition data...</p>
-          <div class="hero-tags">
-            <span class="tag" id="stage-tag">Stage -</span>
-            <span class="tag" id="total-tag">Teams -</span>
-            <span class="tag" id="refresh-tag">Ranking refresh -</span>
-            <span class="tag" id="end-tag" hidden>Ends -</span>
+      <section class="hero anim-in delay-1" aria-label="监控目标概览">
+        <div class="hero-main">
+          <div>
+            <div class="eyebrow-row">
+              <span class="eyebrow" id="competition-badge">HUAWEI ALGORITHM CHALLENGE</span>
+              <span class="stage-pill" id="stage-tag">阶段 -</span>
+              <span class="countdown-pill" id="countdown-tag" hidden>截榜倒计时 -</span>
+            </div>
+            <h1 id="competition-title">正在加载比赛信息...</h1>
+            <div class="team-identity">
+              <div class="team-chip">
+                <span class="team-chip-label">监控队伍</span>
+                <span class="mono" id="team-name">-</span>
+              </div>
+              <span class="user-handle mono" id="user-handle" hidden></span>
+            </div>
+          </div>
+
+          <div class="hero-meta-grid">
+            <span class="hero-meta-item">上榜规模 <strong id="total-meta">-</strong></span>
+            <span class="hero-meta-item">榜单刷新 <strong id="refresh-meta">-</strong></span>
+            <span class="hero-meta-item" id="end-meta-wrap" hidden>截榜时间 <strong id="end-meta">-</strong></span>
           </div>
         </div>
-        <div class="rank-tile">
+
+        <div class="rank-card">
           <div class="rank-head">
-            <div class="rank-label">Current Rank</div>
-            <span class="delta-pill" id="rank-change" hidden>-</span>
+            <span class="rank-label">Current Rank</span>
+            <span class="delta-pill mono" id="rank-change" hidden>-</span>
           </div>
-          <div class="rank-number" id="rank">-</div>
-          <div class="rank-note" id="rank-note">Waiting for ranking data</div>
+          <div class="rank-main">
+            <span class="rank-number mono" id="rank">-</span>
+            <span class="rank-denom mono" id="rank-denom"></span>
+          </div>
+          <div class="percentile-block">
+            <div class="percentile-track" aria-hidden="true">
+              <div class="percentile-top20" id="pct-top20" style="width: 3%"></div>
+              <div class="percentile-fill" id="pct-fill" style="width: 0%"></div>
+              <div class="percentile-marker" id="pct-marker" style="left: 0%"></div>
+            </div>
+            <div class="percentile-foot">
+              <span id="rank-note">等待榜单数据</span>
+              <strong class="mono" id="rank-pct">-</strong>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section class="metrics" aria-label="summary metrics">
+      <section class="metrics anim-in delay-2" aria-label="核心指标">
         <div class="metric">
-          <div class="metric-label">
-            <span id="metric-1-label">Leaderboard Score</span>
-            <span class="chip" id="metric-1-chip">current</span>
+          <div class="metric-head">
+            <span class="metric-label" id="metric-1-label">当前榜单分数</span>
+            <span class="chip" id="metric-1-chip">LIVE</span>
           </div>
           <div class="metric-value mono" id="metric-1-value">-</div>
-          <div class="metric-foot" id="metric-1-foot">Latest published ranking score</div>
+          <div class="metric-foot" id="metric-1-foot">最新公开排行榜成绩</div>
         </div>
+
         <div class="metric">
-          <div class="metric-label">
-            <span id="metric-2-label">Gap to #1</span>
-            <span class="chip" id="metric-2-chip">leader</span>
+          <div class="metric-head">
+            <span class="metric-label" id="metric-2-label">距榜首 #1</span>
+            <span class="chip accent" id="metric-2-chip">LEADER</span>
           </div>
           <div class="metric-value mono" id="metric-2-value">-</div>
-          <div class="metric-foot" id="metric-2-foot">Distance from top score</div>
+          <div>
+            <div class="metric-foot" id="metric-2-foot">与第 1 名分差</div>
+            <div class="mini-progress" id="metric-2-bar-wrap" hidden><span id="metric-2-bar" style="width: 0%"></span></div>
+          </div>
         </div>
+
         <div class="metric">
-          <div class="metric-label">
-            <span id="metric-3-label">Gap to Top 20</span>
-            <span class="chip" id="metric-3-chip">cutoff</span>
+          <div class="metric-head">
+            <span class="metric-label" id="metric-3-label">距 Top 20 门槛</span>
+            <span class="chip amber" id="metric-3-chip">CUTOFF</span>
           </div>
           <div class="metric-value mono" id="metric-3-value">-</div>
-          <div class="metric-foot" id="metric-3-foot">Distance from Top 20</div>
+          <div class="metric-foot" id="metric-3-foot">距离进入前 20 分差</div>
         </div>
+
         <div class="metric">
-          <div class="metric-label">
-            <span id="metric-4-label">Percentile</span>
-            <span class="chip" id="metric-4-chip">position</span>
+          <div class="metric-head">
+            <span class="metric-label" id="metric-4-label">追踪最佳排名</span>
+            <span class="chip green" id="metric-4-chip">PEAK</span>
           </div>
           <div class="metric-value mono" id="metric-4-value">-</div>
-          <div class="metric-foot" id="metric-4-foot">Relative standing on leaderboard</div>
+          <div class="metric-foot" id="metric-4-foot">基于自动抓取历史</div>
         </div>
       </section>
 
-      <section class="history-grid">
+      <section class="history-grid anim-in delay-3">
         <section class="panel">
           <div class="panel-head">
-            <h2 id="chart-title">Score History</h2>
+            <div class="panel-title-wrap">
+              <h2 id="chart-title">榜单趋势追踪</h2>
+              <p class="panel-sub" id="chart-sub">鼠标悬停图表可查看单次快照详情</p>
+            </div>
             <div class="panel-head-right">
               <span class="panel-kicker" id="score-history-count">-</span>
-              <div class="mode-switch" id="chart-mode-switch" hidden role="tablist" aria-label="Chart metric">
-                <button class="mode-btn active" type="button" data-mode="score" aria-selected="true">Score</button>
-                <button class="mode-btn" type="button" data-mode="rank" aria-selected="false">Rank</button>
+              <div class="segmented" id="chart-mode-switch" hidden role="tablist" aria-label="趋势维度">
+                <button class="seg-btn active" type="button" data-mode="score" aria-selected="true">分数</button>
+                <button class="seg-btn" type="button" data-mode="rank" aria-selected="false">排名</button>
               </div>
             </div>
           </div>
           <div class="chart-wrap">
-            <canvas id="chart"></canvas>
+            <div class="canvas-box">
+              <canvas id="chart"></canvas>
+              <div class="chart-tooltip" id="chart-tooltip">
+                <div class="tt-time" id="tt-time">-</div>
+                <div class="tt-val mono" id="tt-val">-</div>
+                <div class="tt-sub mono" id="tt-sub">-</div>
+              </div>
+            </div>
             <div class="chart-caption">
               <span id="chart-start">-</span>
-              <span id="chart-end">-</span>
+              <span class="mono" id="chart-end">-</span>
             </div>
           </div>
         </section>
 
         <section class="panel">
           <div class="panel-head">
-            <h2 id="side-title">Nearby Leaderboard</h2>
-            <span class="panel-kicker" id="side-count">-</span>
+            <div class="panel-title-wrap">
+              <h2 id="side-title">邻近榜单对比</h2>
+              <p class="panel-sub" id="side-sub">目标队伍前后排位与实时分差</p>
+            </div>
+            <span class="panel-kicker mono" id="side-count">-</span>
+          </div>
+          <div class="next-goal-banner" id="next-goal-banner" hidden>
+            <span id="next-goal-text">-</span>
+            <span class="next-goal-delta mono" id="next-goal-delta">-</span>
           </div>
           <div class="compact-list" id="side-list"></div>
         </section>
       </section>
 
-      <section class="panel">
+      <section class="panel anim-in delay-4">
         <div class="panel-head">
-          <h2>Top Ranking</h2>
-          <span class="panel-kicker" id="ranking-summary">-</span>
+          <div class="panel-title-wrap">
+            <h2>Top 20 榜单分布</h2>
+            <p class="panel-sub" id="ranking-summary">-</p>
+          </div>
+          <div class="panel-head-right">
+            <div class="segmented" id="top-view-switch" role="tablist" aria-label="榜单视图">
+              <button class="seg-btn active" type="button" data-view="bars" aria-selected="true">柱状分布</button>
+              <button class="seg-btn" type="button" data-view="table" aria-selected="false">详细名单</button>
+            </div>
+          </div>
         </div>
         <div id="table-wrap"></div>
       </section>
+
+      <footer class="footer">
+        <span>数据来源：华为云开发者大赛公开排行榜 API · GitHub Actions 每 20 分钟自动更新</span>
+        <span>
+          <a href="https://github.com/yunhanbb/huawei-ranking-tracker" target="_blank" rel="noreferrer">GitHub 仓库</a>
+          ·
+          <a href="./data/rankings.json" target="_blank" rel="noreferrer">JSON 原始数据</a>
+        </span>
+      </footer>
     </main>
 
     <script>
       const fmt = new Intl.NumberFormat("zh-CN");
       const signedFmt = new Intl.NumberFormat("zh-CN", { signDisplay: "exceptZero" });
-      const percentFmt = new Intl.NumberFormat("zh-CN", {
+      const pctFmt = new Intl.NumberFormat("zh-CN", {
         maximumFractionDigits: 1,
         style: "percent",
       });
-      const timeFmt = new Intl.DateTimeFormat("zh-CN", {
-        dateStyle: "medium",
-        timeStyle: "short",
+      const ratioFmt = new Intl.NumberFormat("zh-CN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+        style: "percent",
+      });
+      const dateTimeFmt = new Intl.DateTimeFormat("zh-CN", {
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      });
+      const fullTimeFmt = new Intl.DateTimeFormat("zh-CN", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
       });
 
-      let chartState = {
-        mode: "score",
-        points: [],
+      let appState = {
+        result: null,
+        topView: "bars",
+        activeTopIndex: 0,
+        chartMode: "score",
         useRankMode: false,
+        points: [],
+        hoverIndex: null,
+        chartCoords: [],
       };
 
       function text(id, value) {
-        const element = document.getElementById(id);
-        if (element) element.textContent = value ?? "-";
+        const el = document.getElementById(id);
+        if (el) el.textContent = value ?? "-";
       }
 
       function esc(value) {
@@ -862,6 +1650,10 @@
           .replaceAll(">", "&gt;")
           .replaceAll('"', "&quot;")
           .replaceAll("'", "&#039;");
+      }
+
+      function cssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
       }
 
       function parseTime(value, defaultZone = "Z") {
@@ -877,14 +1669,41 @@
         return Number.isNaN(date.valueOf()) ? null : date;
       }
 
-      function formatApiTime(value) {
-        const date = parseTime(value, "Z");
-        return date ? timeFmt.format(date) : value || "-";
+      function formatShortTime(value, zone = "Z") {
+        const date = parseTime(value, zone);
+        return date ? dateTimeFmt.format(date) : value || "-";
       }
 
-      function formatSubmissionTime(value) {
-        const date = parseTime(value, "+08:00");
-        return date ? timeFmt.format(date) : value || "-";
+      function formatFullTime(value, zone = "Z") {
+        const date = parseTime(value, zone);
+        return date ? fullTimeFmt.format(date) : value || "-";
+      }
+
+      function formatRelativeTime(value, zone = "Z") {
+        const date = parseTime(value, zone);
+        if (!date) return "";
+        const diffMs = Date.now() - date.getTime();
+        const mins = Math.round(diffMs / 60000);
+        if (mins < 1) return "刚刚";
+        if (mins < 60) return `${mins} 分钟前`;
+        const hours = Math.round(mins / 60);
+        if (hours < 24) return `${hours} 小时前`;
+        const days = Math.round(hours / 24);
+        return `${days} 天前`;
+      }
+
+      function formatCountdown(endValue) {
+        const end = parseTime(endValue, "Z");
+        if (!end) return null;
+        const diffMs = end.getTime() - Date.now();
+        if (diffMs <= 0) return "已截榜";
+        const totalMins = Math.floor(diffMs / 60000);
+        const days = Math.floor(totalMins / (60 * 24));
+        const hours = Math.floor((totalMins % (60 * 24)) / 60);
+        const mins = totalMins % 60;
+        if (days > 0) return `距截榜 ${days} 天 ${hours} 小时`;
+        if (hours > 0) return `距截榜 ${hours} 小时 ${mins} 分钟`;
+        return `距截榜 ${mins} 分钟`;
       }
 
       function numericValue(value) {
@@ -911,17 +1730,107 @@
         return String(submissions.source_url || "").includes(`/${urlId}/`);
       }
 
-      function renderRankingBars(result) {
-        const rows = result.top || [];
+      function dedupeHistoryByRefresh(items) {
+        const result = [];
+        for (const item of items) {
+          const prev = result[result.length - 1];
+          if (
+            prev &&
+            item.refresh_time &&
+            prev.refresh_time === item.refresh_time &&
+            prev.ranking === item.ranking &&
+            prev.score === item.score
+          ) {
+            result[result.length - 1] = item;
+          } else {
+            result.push(item);
+          }
+        }
+        return result;
+      }
+
+      /* Theme Switching */
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        const icon = document.getElementById("theme-icon");
+        if (icon) {
+          icon.innerHTML =
+            theme === "dark"
+              ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'
+              : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+        }
+        try {
+          localStorage.setItem("hrt-theme", theme);
+        } catch {}
+        if (appState.points.length) drawTrendChart();
+      }
+
+      function initTheme() {
+        let saved = null;
+        try {
+          saved = localStorage.getItem("hrt-theme");
+        } catch {}
+        const preferred =
+          saved === "dark" || saved === "light"
+            ? saved
+            : window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+        applyTheme(preferred);
+
+        document.getElementById("theme-toggle").addEventListener("click", () => {
+          const current = document.documentElement.getAttribute("data-theme");
+          applyTheme(current === "dark" ? "light" : "dark");
+        });
+      }
+
+      /* Top 20 Section (Interactive Bars & Detailed Table) */
+      function updateBarInspector(rows, index) {
+        const row = rows[index];
+        if (!row) return;
+        appState.activeTopIndex = index;
+        const leaderScore = numericValue(rows[0]?.score);
+        const score = numericValue(row.score);
+        const gap = score !== null && leaderScore !== null ? score - leaderScore : null;
+        const userName = row.user_list?.[0]?.user_name;
+        const showUser = userName && userName !== row.team_name ? ` (@${userName})` : "";
+
+        const mainEl = document.getElementById("bar-inspector-main");
+        const metaEl = document.getElementById("bar-inspector-meta");
+        if (mainEl) {
+          mainEl.innerHTML = `
+            <span class="medal ${row.ranking <= 3 ? `m${row.ranking}` : ""} mono">#${esc(row.ranking)}</span>
+            <span>${esc(row.team_name)}${esc(showUser)}</span>
+            <span class="mono" style="color: var(--teal)">${score === null ? "-" : fmt.format(score)}</span>
+          `;
+        }
+        if (metaEl) {
+          const gapLabel = row.ranking === 1 ? "当前榜首" : gap !== null ? `距榜首 ${signedFmt.format(gap)}` : "";
+          const submitLabel = row.submit_time ? `提交于 ${formatShortTime(row.submit_time)}` : "";
+          metaEl.textContent = [gapLabel, submitLabel].filter(Boolean).join(" · ");
+        }
+
+        document.querySelectorAll(".bar-item").forEach((el, idx) => {
+          el.classList.toggle("active", idx === index);
+        });
+        document.querySelectorAll(".rank-axis span").forEach((el, idx) => {
+          el.classList.toggle("active", idx === index);
+        });
+      }
+
+      function renderTopSection(result) {
+        const rows = result?.top || [];
+        const wrap = document.getElementById("table-wrap");
         if (!rows.length) {
-          document.getElementById("table-wrap").innerHTML = '<div class="empty">No ranking rows found.</div>';
+          wrap.innerHTML = '<div class="empty">暂无排行榜数据。</div>';
           return;
         }
-        const scores = rows.map((row) => numericValue(row.score)).filter((score) => score !== null);
+
+        const scores = rows.map((row) => numericValue(row.score)).filter((s) => s !== null);
         const minScore = Math.min(...scores);
         const maxScore = Math.max(...scores);
         const span = Math.max(1, maxScore - minScore);
-        const targetRowInTop = rows.find((row) => isMatchingTeam(row, result.team));
+        const targetIndexInTop = rows.findIndex((row) => isMatchingTeam(row, result.team));
         const target = result.target;
         const targetScore = numericValue(target?.score);
         const cutoffRow = rows[rows.length - 1];
@@ -929,54 +1838,125 @@
 
         text(
           "ranking-summary",
-          `Top ${rows.length} · score range ${fmt.format(minScore)}-${fmt.format(maxScore)}`
+          `Top ${rows.length} 分数区间 ${fmt.format(minScore)} – ${fmt.format(maxScore)}（跨度 ${fmt.format(maxScore - minScore)}）`
         );
 
-        let rightLegend = "Target not found on leaderboard";
-        if (targetRowInTop) {
-          rightLegend = `Target #${targetRowInTop.ranking} · ${fmt.format(targetRowInTop.score)}`;
-        } else if (result.found && target) {
-          const gap = targetScore !== null && cutoffScore !== null ? targetScore - cutoffScore : null;
-          const gapText = gap !== null ? ` · gap to #${cutoffRow.ranking}: ${signedFmt.format(gap)}` : "";
-          rightLegend = `Target #${target.ranking} · ${fmt.format(target.score)}${gapText}`;
+        if (appState.topView === "table") {
+          const leaderScore = numericValue(rows[0]?.score);
+          wrap.innerHTML = `
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width: 78px">排名</th>
+                    <th>队伍</th>
+                    <th class="td-right">分数</th>
+                    <th class="td-right">距榜首</th>
+                    <th class="td-right">提交时间</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows
+                    .map((row) => {
+                      const isTarget = isMatchingTeam(row, result.team);
+                      const score = numericValue(row.score);
+                      const gap = score !== null && leaderScore !== null ? score - leaderScore : null;
+                      const userName = row.user_list?.[0]?.user_name;
+                      const userTag =
+                        userName && userName !== row.team_name
+                          ? `<span class="team-cell-user mono">@${esc(userName)}</span>`
+                          : "";
+                      const medalCls = row.ranking <= 3 ? `m${row.ranking}` : "";
+                      return `
+                        <tr class="${isTarget ? "is-target" : ""}">
+                          <td><span class="medal ${medalCls} mono">#${esc(row.ranking)}</span></td>
+                          <td>
+                            <span class="team-cell-name mono">${esc(row.team_name)}</span>
+                            ${userTag}
+                            ${isTarget ? ' <span class="you-badge">我方</span>' : ""}
+                          </td>
+                          <td class="td-right mono" style="font-weight: 800; color: var(--ink)">${score === null ? "-" : fmt.format(score)}</td>
+                          <td class="td-right mono" style="color: ${row.ranking === 1 ? "var(--teal)" : "var(--muted)"}">
+                            ${row.ranking === 1 ? "榜首" : gap === null ? "-" : signedFmt.format(gap)}
+                          </td>
+                          <td class="td-right mono" style="color: var(--muted)">${esc(formatShortTime(row.submit_time))}</td>
+                        </tr>
+                      `;
+                    })
+                    .join("")}
+                </tbody>
+              </table>
+            </div>
+          `;
+          return;
         }
 
-        document.getElementById("table-wrap").innerHTML = `
+        let rightCallout = '<span class="panel-kicker">目标队伍暂未上榜</span>';
+        if (targetIndexInTop >= 0) {
+          const row = rows[targetIndexInTop];
+          rightCallout = `<span class="target-callout mono">我方当前 #${esc(row.ranking)} · ${fmt.format(row.score)}</span>`;
+        } else if (result.found && target) {
+          const gap = targetScore !== null && cutoffScore !== null ? targetScore - cutoffScore : null;
+          const gapText = gap !== null ? ` · 距 #${cutoffRow.ranking} ${signedFmt.format(gap)}` : "";
+          rightCallout = `<span class="target-callout mono">我方 #${esc(target.ranking)} · ${fmt.format(target.score)}${esc(gapText)}</span>`;
+        }
+
+        wrap.innerHTML = `
           <div class="ranking-bars" style="--bar-count: ${rows.length}">
-            <div class="bar-scale">
-              <span>${fmt.format(maxScore)}</span>
-              <span>${fmt.format(minScore)}</span>
+            <div class="bar-inspector">
+              <div class="bar-inspector-main" id="bar-inspector-main"></div>
+              <div class="bar-inspector-meta mono" id="bar-inspector-meta">悬停或点击柱状条查看各名次详情</div>
             </div>
-            <div class="bar-chart" aria-label="Top ranking score bar chart">
+            <div class="bar-chart" id="bar-chart" aria-label="Top 20 分数柱状图">
               ${rows
-                .map((row) => {
+                .map((row, idx) => {
                   const score = Number(row.score);
                   const isTarget = isMatchingTeam(row, result.team);
-                  const percent = Number.isFinite(score) ? 18 + ((score - minScore) / span) * 82 : 18;
+                  const percent = Number.isFinite(score) ? 20 + ((score - minScore) / span) * 80 : 20;
+                  const rankCls = row.ranking <= 3 ? `rank-${row.ranking}` : "";
                   return `
-                    <div class="bar-item ${isTarget ? "target" : ""}" data-score="${fmt.format(score)}" title="Rank #${esc(row.ranking)} · ${esc(row.team_name)} · ${fmt.format(score)}">
+                    <div class="bar-item ${rankCls} ${isTarget ? "target" : ""}" data-index="${idx}">
                       <div class="bar" style="--height: ${percent.toFixed(2)}%"></div>
                     </div>
                   `;
                 })
                 .join("")}
             </div>
-            <div class="rank-axis" aria-label="rank axis">
+            <div class="rank-axis" id="rank-axis" aria-label="名次刻度">
               ${rows
-                .map((row) => {
+                .map((row, idx) => {
                   const isTarget = isMatchingTeam(row, result.team);
-                  return `<span class="${isTarget ? "target" : ""}">${esc(row.ranking)}</span>`;
+                  return `<span class="${isTarget ? "target" : ""}" data-index="${idx}">${esc(row.ranking)}</span>`;
                 })
                 .join("")}
             </div>
             <div class="bar-legend">
-              <span>Rank 1 to ${esc(rows[rows.length - 1].ranking)}</span>
-              <span>${esc(rightLegend)}</span>
+              <span>提示：悬停任意柱体查看对应队伍分数与提交时间</span>
+              ${rightCallout}
             </div>
           </div>
         `;
+
+        const initialIdx = targetIndexInTop >= 0 ? targetIndexInTop : 0;
+        updateBarInspector(rows, initialIdx);
+
+        const bindSelect = (container) => {
+          container?.addEventListener("pointerover", (event) => {
+            const targetEl = event.target.closest("[data-index]");
+            if (!targetEl) return;
+            updateBarInspector(rows, Number(targetEl.dataset.index));
+          });
+          container?.addEventListener("click", (event) => {
+            const targetEl = event.target.closest("[data-index]");
+            if (!targetEl) return;
+            updateBarInspector(rows, Number(targetEl.dataset.index));
+          });
+        };
+        bindSelect(document.getElementById("bar-chart"));
+        bindSelect(document.getElementById("rank-axis"));
       }
 
+      /* Nearby Leaderboard & Submissions */
       function summarizeSubmissions(data) {
         const items = Array.isArray(data?.items) ? data.items : [];
         const valid = items.filter((item) => {
@@ -984,34 +1964,34 @@
           return score !== null && score >= 0;
         });
         const failed = items.length - valid.length;
-        const best = valid.reduce((max, item) => {
-          if (!max) return item;
-          return Number(item.score) > Number(max.score) ? item : max;
-        }, null);
+        const best = valid.reduce((max, item) => (!max || Number(item.score) > Number(max.score) ? item : max), null);
         const latest = items[0] || null;
         return { best, failed, items, latest, valid };
       }
 
       function renderBestRuns(valid) {
-        text("side-title", "Best Runs");
+        text("side-title", "最佳提交记录");
+        text("side-sub", "按历史有效评分从高到低排序");
+        document.getElementById("next-goal-banner").hidden = true;
         const best = valid
           .slice()
           .sort((a, b) => Number(b.score) - Number(a.score))
-          .slice(0, 5);
-        text("side-count", `${best.length} runs`);
+          .slice(0, 6);
+        text("side-count", `${best.length} 条`);
         if (!best.length) {
-          document.getElementById("side-list").innerHTML = '<div class="empty">No scored submissions yet.</div>';
+          document.getElementById("side-list").innerHTML = '<div class="empty">暂无有效提交记录。</div>';
           return;
         }
         document.getElementById("side-list").innerHTML = best
           .map(
             (item, index) => `
               <div class="list-row">
-                <div>
-                  <div class="list-title"><span class="rank-badge">#${index + 1}</span><span class="list-title-text">${esc(item.work_name)}</span></div>
-                  <div class="list-meta">${esc(formatSubmissionTime(item.submit_time))} · page ${esc(item.page)}</div>
+                <span class="rank-pill mono">#${index + 1}</span>
+                <div style="min-width: 0">
+                  <div class="list-title"><span class="list-title-text">${esc(item.work_name)}</span></div>
+                  <div class="list-meta mono">${esc(formatShortTime(item.submit_time, "+08:00"))} · 第 ${esc(item.page)} 页</div>
                 </div>
-                <div class="list-score mono score-ok">${fmt.format(item.score)}</div>
+                <div class="list-score mono delta-behind">${fmt.format(item.score)}</div>
               </div>
             `
           )
@@ -1019,43 +1999,64 @@
       }
 
       function renderNearbyLeaderboard(result) {
-        text("side-title", "Nearby Leaderboard");
+        text("side-title", "邻近榜单对比");
+        text("side-sub", "目标队伍前后排位与实时分差");
         const nearby = Array.isArray(result.nearby) ? result.nearby : [];
         const targetScore = numericValue(result.target?.score);
+        const banner = document.getElementById("next-goal-banner");
 
         if (!nearby.length) {
-          text("side-count", "0 teams");
+          text("side-count", "0 队");
+          banner.hidden = true;
           document.getElementById("side-list").innerHTML =
-            '<div class="empty">Nearby ranks will appear once the team is located on the leaderboard.</div>';
+            '<div class="empty">队伍上榜后将自动展示前后邻近排位对比。</div>';
           return;
         }
 
         const firstRank = nearby[0].ranking;
         const lastRank = nearby[nearby.length - 1].ranking;
-        text("side-count", `Rank #${firstRank}–#${lastRank}`);
+        text("side-count", `#${firstRank} – #${lastRank}`);
 
-        document.getElementById("side-list").innerHTML = nearby
+        const targetIdx = nearby.findIndex((row) => isMatchingTeam(row, result.team));
+        const aboveRow = targetIdx > 0 ? nearby[targetIdx - 1] : null;
+        const aboveScore = numericValue(aboveRow?.score);
+        if (aboveRow && aboveScore !== null && targetScore !== null) {
+          const need = Math.max(1, aboveScore - targetScore + 1);
+          banner.hidden = false;
+          document.getElementById("next-goal-text").innerHTML =
+            `超越前一名 <strong>#${esc(aboveRow.ranking)} ${esc(aboveRow.team_name)}</strong>`;
+          text("next-goal-delta", `还差 +${fmt.format(need)}`);
+        } else if (result.target?.ranking === 1) {
+          banner.hidden = false;
+          document.getElementById("next-goal-text").innerHTML = "当前稳居 <strong>全场第 1 名</strong>";
+          text("next-goal-delta", "LEADER");
+        } else {
+          banner.hidden = true;
+        }
+
+        const sideList = document.getElementById("side-list");
+        sideList.innerHTML = nearby
           .map((row) => {
             const isTarget = isMatchingTeam(row, result.team);
             const score = numericValue(row.score);
             const delta = score !== null && targetScore !== null ? score - targetScore : null;
             let deltaHtml = "";
             if (isTarget) {
-              deltaHtml = '<div class="list-delta" style="color: var(--accent)">Tracked team</div>';
+              deltaHtml = '<div class="list-delta" style="color: var(--accent)">当前基准</div>';
             } else if (delta !== null) {
-              const cls = delta > 0 ? "score-gap" : "score-ok";
+              const cls = delta > 0 ? "delta-ahead" : "delta-behind";
               deltaHtml = `<div class="list-delta mono ${cls}">${esc(signedFmt.format(delta))}</div>`;
             }
 
             return `
               <div class="list-row ${isTarget ? "is-target" : ""}">
+                <span class="rank-pill mono">#${esc(row.ranking)}</span>
                 <div style="min-width: 0">
                   <div class="list-title">
-                    <span class="rank-badge">#${esc(row.ranking)}</span>
-                    <span class="list-title-text" title="${esc(row.team_name)}">${esc(row.team_name)}</span>
-                    ${isTarget ? '<span class="you-badge">You</span>' : ""}
+                    <span class="list-title-text mono" title="${esc(row.team_name)}">${esc(row.team_name)}</span>
+                    ${isTarget ? '<span class="you-badge">我方</span>' : ""}
                   </div>
-                  <div class="list-meta">Submitted ${esc(formatApiTime(row.submit_time))}</div>
+                  <div class="list-meta mono">${esc(formatShortTime(row.submit_time))}</div>
                 </div>
                 <div class="list-score mono">
                   <div>${score === null ? "-" : fmt.format(score)}</div>
@@ -1065,13 +2066,24 @@
             `;
           })
           .join("");
+
+        requestAnimationFrame(() => {
+          const targetRowEl = sideList.querySelector(".list-row.is-target");
+          if (targetRowEl) {
+            sideList.scrollTop = Math.max(
+              0,
+              targetRowEl.offsetTop - sideList.offsetTop - sideList.clientHeight / 2 + targetRowEl.offsetHeight / 2
+            );
+          }
+        });
       }
 
+      /* Interactive Canvas Trend Chart */
       function drawTrendChart() {
         const canvas = document.getElementById("chart");
         const rect = canvas.getBoundingClientRect();
         const dpr = window.devicePixelRatio || 1;
-        const width = Math.max(360, Math.round(rect.width));
+        const width = Math.max(320, Math.round(rect.width));
         const height = Math.max(240, Math.round(rect.height));
         canvas.width = Math.round(width * dpr);
         canvas.height = Math.round(height * dpr);
@@ -1079,129 +2091,254 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, width, height);
 
-        const isRank = chartState.mode === "rank" && chartState.useRankMode;
-        const points = chartState.points.filter((point) =>
-          isRank ? numericValue(point.ranking) !== null : numericValue(point.score) !== null
+        const isRank = appState.chartMode === "rank" && appState.useRankMode;
+        const points = appState.points.filter((p) =>
+          isRank ? numericValue(p.ranking) !== null : numericValue(p.score) !== null
         );
+        appState.chartCoords = [];
 
         if (!points.length) {
-          ctx.fillStyle = "#687789";
-          ctx.font = "15px sans-serif";
-          ctx.fillText("No history snapshots yet", 24, 44);
+          ctx.fillStyle = cssVar("--chart-axis");
+          ctx.font = "14px sans-serif";
+          ctx.fillText("暂无历史快照数据", 24, 48);
           text("chart-start", "-");
           text("chart-end", "-");
           return;
         }
 
-        const values = points.map((point) => Number(isRank ? point.ranking : point.score));
+        const values = points.map((p) => Number(isRank ? p.ranking : p.score));
         let minVal = Math.min(...values);
         let maxVal = Math.max(...values);
-        if (minVal === maxVal) {
-          const pad = isRank ? Math.max(5, Math.round(minVal * 0.1)) : Math.max(1000, Math.round(Math.abs(minVal) * 0.002));
+        const isFlat = minVal === maxVal;
+        if (isFlat) {
+          const pad = isRank ? Math.max(4, Math.round(minVal * 0.1)) : Math.max(2000, Math.round(Math.abs(minVal) * 0.002));
           minVal = isRank ? Math.max(1, minVal - pad) : minVal - pad;
           maxVal = maxVal + pad;
         } else if (isRank && maxVal - minVal < 4) {
           maxVal = minVal + 4;
         }
 
-        const padLeft = width < 520 ? 84 : 96;
+        const padLeft = width < 480 ? 74 : 94;
         const padRight = 24;
-        const padTop = 24;
-        const padBottom = 38;
-        const plotWidth = width - padLeft - padRight;
-        const plotHeight = height - padTop - padBottom;
+        const padTop = 26;
+        const padBottom = 34;
+        const plotW = width - padLeft - padRight;
+        const plotH = height - padTop - padBottom;
         const span = Math.max(1, maxVal - minVal);
 
-        // For rank, lower is better so #1 is at the top of the plot.
         const yFor = (val) =>
-          isRank
-            ? padTop + ((val - minVal) / span) * plotHeight
-            : padTop + (1 - (val - minVal) / span) * plotHeight;
-        const xFor = (index) =>
-          padLeft + (points.length === 1 ? plotWidth / 2 : (index / (points.length - 1)) * plotWidth);
+          isRank ? padTop + ((val - minVal) / span) * plotH : padTop + (1 - (val - minVal) / span) * plotH;
+        const xFor = (idx) =>
+          padLeft + (points.length === 1 ? plotW / 2 : (idx / (points.length - 1)) * plotW);
 
-        ctx.strokeStyle = "#dde4ea";
+        // Gridlines & Y labels
+        const gridColor = cssVar("--chart-grid");
+        const axisColor = cssVar("--chart-axis");
+        ctx.strokeStyle = gridColor;
         ctx.lineWidth = 1;
-        ctx.fillStyle = "#687789";
-        ctx.font = "12px sans-serif";
+        ctx.fillStyle = axisColor;
+        ctx.font = `600 11px ${cssVar("--font-mono")}`;
         ctx.textAlign = "right";
         ctx.textBaseline = "middle";
+
         for (let i = 0; i <= 4; i += 1) {
           const val = minVal + (span * i) / 4;
-          const y = yFor(val);
+          const y = Math.round(yFor(val)) + 0.5;
+          ctx.save();
+          ctx.setLineDash(i === 0 || i === 4 ? [] : [3, 4]);
           ctx.beginPath();
           ctx.moveTo(padLeft, y);
           ctx.lineTo(width - padRight, y);
           ctx.stroke();
+          ctx.restore();
+
           const label = isRank ? `#${Math.max(1, Math.round(val))}` : fmt.format(Math.round(val));
           ctx.fillText(label, padLeft - 10, y);
         }
 
-        const lineColor = isRank ? "#c5333e" : "#08747f";
-        const fillColor = isRank ? "rgba(197, 51, 62, 0.10)" : "rgba(8, 116, 127, 0.11)";
+        const coords = points.map((p, idx) => ({
+          x: xFor(idx),
+          y: yFor(Number(isRank ? p.ranking : p.score)),
+          point: p,
+        }));
+        appState.chartCoords = coords;
 
-        if (points.length > 1) {
+        const accentHex = isRank ? cssVar("--accent") : cssVar("--teal");
+
+        if (coords.length > 1) {
+          // Area fill gradient
+          const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
+          grad.addColorStop(0, isRank ? "rgba(201, 42, 55, 0.22)" : "rgba(13, 116, 128, 0.22)");
+          grad.addColorStop(1, "rgba(13, 116, 128, 0.0)");
+
           ctx.beginPath();
-          points.forEach((point, index) => {
-            const x = xFor(index);
-            const y = yFor(Number(isRank ? point.ranking : point.score));
-            if (index === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          });
-          ctx.lineTo(xFor(points.length - 1), padTop + plotHeight);
-          ctx.lineTo(xFor(0), padTop + plotHeight);
+          ctx.moveTo(coords[0].x, coords[0].y);
+          for (let i = 1; i < coords.length; i += 1) {
+            const prev = coords[i - 1];
+            const curr = coords[i];
+            const midX = (prev.x + curr.x) / 2;
+            ctx.bezierCurveTo(midX, prev.y, midX, curr.y, curr.x, curr.y);
+          }
+          ctx.lineTo(coords[coords.length - 1].x, padTop + plotH);
+          ctx.lineTo(coords[0].x, padTop + plotH);
           ctx.closePath();
-          ctx.fillStyle = fillColor;
+          ctx.fillStyle = grad;
           ctx.fill();
 
-          ctx.strokeStyle = lineColor;
-          ctx.lineWidth = 3;
+          // Smooth stroke
+          ctx.strokeStyle = accentHex;
+          ctx.lineWidth = 2.6;
+          ctx.lineJoin = "round";
           ctx.beginPath();
-          points.forEach((point, index) => {
-            const x = xFor(index);
-            const y = yFor(Number(isRank ? point.ranking : point.score));
-            if (index === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          });
+          ctx.moveTo(coords[0].x, coords[0].y);
+          for (let i = 1; i < coords.length; i += 1) {
+            const prev = coords[i - 1];
+            const curr = coords[i];
+            const midX = (prev.x + curr.x) / 2;
+            ctx.bezierCurveTo(midX, prev.y, midX, curr.y, curr.x, curr.y);
+          }
           ctx.stroke();
+        } else {
+          // Baseline dashed guide for single snapshot
+          const c = coords[0];
+          ctx.save();
+          ctx.setLineDash([5, 5]);
+          ctx.strokeStyle = accentHex;
+          ctx.globalAlpha = 0.45;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(padLeft, c.y);
+          ctx.lineTo(width - padRight, c.y);
+          ctx.stroke();
+          ctx.restore();
         }
 
-        points.forEach((point, index) => {
-          const x = xFor(index);
-          const y = yFor(Number(isRank ? point.ranking : point.score));
-          const isLast = index === points.length - 1;
-          ctx.fillStyle = isLast ? "#c5333e" : "#ffffff";
-          ctx.strokeStyle = isLast ? "#c5333e" : lineColor;
-          ctx.lineWidth = 2;
+        // Hover vertical crosshair
+        if (appState.hoverIndex !== null && coords[appState.hoverIndex]) {
+          const hc = coords[appState.hoverIndex];
+          ctx.save();
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = cssVar("--muted-soft");
+          ctx.lineWidth = 1.2;
           ctx.beginPath();
-          ctx.arc(x, y, isLast ? 5.5 : 4, 0, Math.PI * 2);
+          ctx.moveTo(hc.x, padTop);
+          ctx.lineTo(hc.x, padTop + plotH);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Data points
+        const surfaceBg = cssVar("--surface");
+        const lastIdx = coords.length - 1;
+        coords.forEach((c, idx) => {
+          const isHovered = idx === appState.hoverIndex;
+          const isLast = idx === lastIdx;
+          if (!isHovered && !isLast && coords.length > 28) return;
+
+          if (isHovered || (coords.length === 1 && isLast)) {
+            ctx.beginPath();
+            ctx.arc(c.x, c.y, 11, 0, Math.PI * 2);
+            ctx.fillStyle = isRank ? "rgba(201, 42, 55, 0.16)" : "rgba(13, 116, 128, 0.16)";
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, isHovered ? 5.5 : isLast ? 5 : 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = isLast || isHovered ? accentHex : surfaceBg;
+          ctx.strokeStyle = isLast || isHovered ? surfaceBg : accentHex;
+          ctx.lineWidth = 2;
           ctx.fill();
           ctx.stroke();
         });
 
-        const latest = points[points.length - 1];
-        if (points.length === 1) {
-          const x = xFor(0);
-          const y = yFor(Number(isRank ? latest.ranking : latest.score));
-          const badgeText = isRank
-            ? `#${latest.ranking} · ${fmt.format(latest.score)}`
-            : `${fmt.format(latest.score)}${latest.ranking ? ` · #${latest.ranking}` : ""}`;
-          ctx.fillStyle = "#17202a";
-          ctx.font = "700 12px sans-serif";
+        // Callout label when only 1 snapshot exists
+        if (coords.length === 1) {
+          const c = coords[0];
+          const p = c.point;
+          const badge = isRank
+            ? `#${p.ranking} · ${fmt.format(p.score)}`
+            : `${fmt.format(p.score)}${p.ranking ? ` · #${p.ranking}` : ""}`;
+          ctx.fillStyle = cssVar("--ink");
+          ctx.font = `700 12px ${cssVar("--font-mono")}`;
           ctx.textAlign = "center";
           ctx.textBaseline = "bottom";
-          ctx.fillText(badgeText, x, y - 12);
+          ctx.fillText(badge, c.x, c.y - 16);
+
+          ctx.fillStyle = axisColor;
+          ctx.font = `500 11.5px ${cssVar("--font-sans")}`;
+          ctx.textBaseline = "top";
+          ctx.fillText("已记录首条基准点 · 后续榜单刷新将自动绘制变化曲线", c.x, c.y + 18);
         }
 
-        const firstLabel = points[0].label;
-        const latestVal = isRank ? `#${latest.ranking}` : fmt.format(latest.score);
-        text("chart-start", points.length === 1 ? `Baseline ${firstLabel}` : firstLabel);
-        text("chart-end", `Latest ${latest.label} · ${latestVal}`);
+        const first = points[0];
+        const latest = points[points.length - 1];
+        const latestDisplay = isRank ? `#${latest.ranking}` : fmt.format(latest.score);
+        text("chart-start", points.length === 1 ? `基准时间 ${first.label}` : `起始 ${first.label}`);
+        text("chart-end", `最新 ${latest.label} · ${latestDisplay}`);
       }
 
-      function setMetricCard(index, { label, chip, value, foot }) {
+      function bindChartInteraction() {
+        const canvas = document.getElementById("chart");
+        const tooltip = document.getElementById("chart-tooltip");
+        const box = canvas.parentElement;
+
+        function updateHover(clientX) {
+          const coords = appState.chartCoords;
+          if (!coords.length) return;
+          const rect = canvas.getBoundingClientRect();
+          const x = clientX - rect.left;
+          let nearestIdx = 0;
+          let minDist = Infinity;
+          coords.forEach((c, idx) => {
+            const dist = Math.abs(c.x - x);
+            if (dist < minDist) {
+              minDist = dist;
+              nearestIdx = idx;
+            }
+          });
+
+          if (appState.hoverIndex !== nearestIdx) {
+            appState.hoverIndex = nearestIdx;
+            drawTrendChart();
+          }
+
+          const c = coords[nearestIdx];
+          const p = c.point;
+          const isRank = appState.chartMode === "rank" && appState.useRankMode;
+          text("tt-time", p.fullLabel || p.label);
+          text("tt-val", isRank ? `第 #${p.ranking} 名` : `${fmt.format(p.score)} 分`);
+          const subParts = [];
+          if (isRank && p.score != null) subParts.push(`分数 ${fmt.format(p.score)}`);
+          if (!isRank && p.ranking != null) subParts.push(`排名 #${p.ranking}`);
+          if (p.total != null) subParts.push(`共 ${fmt.format(p.total)} 队`);
+          text("tt-sub", subParts.join(" · ") || "快照记录");
+
+          const boxW = box.clientWidth;
+          const ttW = tooltip.offsetWidth || 180;
+          const left = c.x + 14 + ttW > boxW ? Math.max(8, c.x - ttW - 14) : c.x + 14;
+          const top = Math.max(8, Math.min(c.y - 36, canvas.clientHeight - 86));
+          tooltip.style.left = `${left}px`;
+          tooltip.style.top = `${top}px`;
+          tooltip.classList.add("visible");
+        }
+
+        canvas.addEventListener("pointermove", (e) => updateHover(e.clientX));
+        canvas.addEventListener("pointerdown", (e) => updateHover(e.clientX));
+        canvas.addEventListener("pointerleave", () => {
+          appState.hoverIndex = null;
+          tooltip.classList.remove("visible");
+          drawTrendChart();
+        });
+      }
+
+      /* Dashboard Hydration */
+      function setMetricCard(index, { label, chip, chipClass = "", value, foot }) {
         text(`metric-${index}-label`, label);
-        text(`metric-${index}-chip`, chip);
+        const chipEl = document.getElementById(`metric-${index}-chip`);
+        if (chipEl) {
+          chipEl.textContent = chip;
+          chipEl.className = `chip ${chipClass}`.trim();
+        }
         text(`metric-${index}-value`, value);
         text(`metric-${index}-foot`, foot);
       }
@@ -1210,18 +2347,18 @@
         const pill = document.getElementById("rank-change");
         const change = String(target?.ranking_change || "").toLowerCase();
         const num = numericValue(target?.ranking_change_num) || 0;
-        pill.className = "delta-pill";
+        pill.className = "delta-pill mono";
         if (change === "up" && num > 0) {
           pill.hidden = false;
           pill.classList.add("up");
-          pill.textContent = `↑${fmt.format(num)}`;
+          pill.textContent = `▲ 上升 ${fmt.format(num)}`;
         } else if (change === "down" && num > 0) {
           pill.hidden = false;
           pill.classList.add("down");
-          pill.textContent = `↓${fmt.format(num)}`;
+          pill.textContent = `▼ 下降 ${fmt.format(num)}`;
         } else if (target?.ranking != null) {
           pill.hidden = false;
-          pill.textContent = "Unchanged";
+          pill.textContent = "— 排名持平";
         } else {
           pill.hidden = true;
         }
@@ -1229,48 +2366,78 @@
 
       function updateDashboard(current, history, submissions) {
         const result = current.targets?.[0];
+        appState.result = result;
         const target = result?.target || {};
         const total = numericValue(result?.total);
+        const regTeams = numericValue(result?.registered_team_num);
         const rank = numericValue(target.ranking);
         const score = numericValue(target.score);
         const top = Array.isArray(result?.top) ? result.top : [];
         const hasSubmissions = submissionsMatchTarget(submissions, result);
 
-        document.title = `${result?.name || "Competition"} · Ranking Tracker`;
-        text("team-title", result?.team || "Tracked team");
-        text("subtitle", result?.competition_title || result?.name || "Competition data unavailable");
-        text("generated", `Updated ${formatApiTime(current.generated_at)}`);
-        text("stage-tag", `Stage ${result?.stage_name || "-"}`);
+        document.title = `${result?.name || "Huawei Ranking Tracker"} · 实时榜单`;
+        text("competition-badge", String(result?.name || "HUAWEI ALGORITHM CHALLENGE").toUpperCase());
+        text("stage-tag", `${result?.stage_name || "进行中"}阶段`);
+        text("competition-title", result?.competition_title || result?.name || "比赛数据加载中");
+        text("team-name", result?.team || "-");
 
-        const regTeams = numericValue(result?.registered_team_num);
+        const userName = target.user_list?.[0]?.user_name;
+        const handleEl = document.getElementById("user-handle");
+        if (userName && userName !== result?.team) {
+          handleEl.hidden = false;
+          handleEl.textContent = `@${userName}`;
+        } else {
+          handleEl.hidden = true;
+        }
+
+        const relGen = formatRelativeTime(current.generated_at);
+        text("generated", `已更新 ${formatShortTime(current.generated_at)}${relGen ? `（${relGen}）` : ""}`);
+
+        const countdownText = formatCountdown(result?.end_time);
+        const cdEl = document.getElementById("countdown-tag");
+        if (countdownText) {
+          cdEl.hidden = false;
+          cdEl.textContent = countdownText;
+        } else {
+          cdEl.hidden = true;
+        }
+
         text(
-          "total-tag",
+          "total-meta",
           total !== null
             ? regTeams && regTeams > total
-              ? `${fmt.format(total)} ranked · ${fmt.format(regTeams)} registered`
-              : `${fmt.format(total)} teams`
-            : "Teams -"
+              ? `${fmt.format(total)} 支上榜 / ${fmt.format(regTeams)} 支报名`
+              : `${fmt.format(total)} 支队伍`
+            : "-"
         );
-        text("refresh-tag", `Ranking refresh ${formatApiTime(result?.refresh_time)}`);
-
-        const endTag = document.getElementById("end-tag");
+        text("refresh-meta", formatFullTime(result?.refresh_time));
         if (result?.end_time) {
-          endTag.hidden = false;
-          endTag.textContent = `Ends ${formatApiTime(result.end_time)}`;
-        } else {
-          endTag.hidden = true;
+          document.getElementById("end-meta-wrap").hidden = false;
+          text("end-meta", formatFullTime(result.end_time));
         }
 
+        // Rank Card & Percentile Bar
         text("rank", result?.found && rank !== null ? `#${fmt.format(rank)}` : "-");
+        text("rank-denom", total ? `/ ${fmt.format(total)}` : "");
         renderRankChange(result?.found ? target : null);
+
         if (result?.found && rank !== null && total) {
-          const pct = percentFmt.format(rank / total);
-          text("rank-note", `Top ${pct} of ${fmt.format(total)} ranked teams`);
+          const ratio = Math.min(1, Math.max(0, rank / total));
+          const pctPos = Math.max(2, Math.min(98, ratio * 100));
+          const top20Pct = Math.min(100, (Math.min(20, total) / total) * 100);
+          document.getElementById("pct-top20").style.width = `${top20Pct.toFixed(2)}%`;
+          document.getElementById("pct-fill").style.width = `${pctPos.toFixed(2)}%`;
+          document.getElementById("pct-marker").style.left = `${pctPos.toFixed(2)}%`;
+          text("rank-note", rank <= 20 ? "已进入 Top 20 奖牌区" : `距离 Top 20 还差 ${fmt.format(rank - 20)} 名`);
+          text("rank-pct", `前 ${pctFmt.format(ratio)}`);
         } else {
-          text("rank-note", result?.found ? `${target.team_name} on the public leaderboard` : "Team not found");
+          text("rank-note", result?.found ? "已定位公开榜单" : "暂未在公开榜单中找到该队伍");
+          text("rank-pct", "-");
         }
+
         document.getElementById("source-link").href = result?.competition_url || "#";
 
+        // KPI Cards + Chart + Side Panel
         if (hasSubmissions) {
           const summary = summarizeSubmissions(submissions);
           const best = summary.best;
@@ -1278,75 +2445,83 @@
           const scoredRate = summary.items.length ? summary.valid.length / summary.items.length : null;
 
           setMetricCard(1, {
-            label: "Leaderboard Score",
-            chip: "current",
+            label: "当前榜单分数",
+            chip: "LIVE",
             value: score === null ? "-" : fmt.format(score),
-            foot: `Submitted ${formatApiTime(target.submit_time)}`,
+            foot: `提交于 ${formatShortTime(target.submit_time)}`,
           });
           setMetricCard(2, {
-            label: "Best Submission",
-            chip: "history",
+            label: "历史最高提交",
+            chip: "BEST",
+            chipClass: "green",
             value: best ? fmt.format(best.score) : "-",
-            foot: best ? formatSubmissionTime(best.submit_time) : "No scored submissions",
+            foot: best ? formatShortTime(best.submit_time, "+08:00") : "暂无有效记录",
           });
           setMetricCard(3, {
-            label: "Latest Submission",
-            chip: "snapshot",
+            label: "最近一次提交",
+            chip: "LATEST",
+            chipClass: "amber",
             value: latest ? (numericValue(latest.score) >= 0 ? fmt.format(latest.score) : latest.score) : "-",
-            foot: latest ? `${formatSubmissionTime(latest.submit_time)} · ${latest.feedback || "-"}` : "No submissions",
+            foot: latest ? `${formatShortTime(latest.submit_time, "+08:00")} · ${latest.feedback || "-"}` : "暂无提交",
           });
           setMetricCard(4, {
-            label: "Scored Rate",
-            chip: "quality",
-            value: scoredRate == null ? "-" : percentFmt.format(scoredRate),
-            foot: `${summary.valid.length} scored · ${summary.failed} failed`,
+            label: "评分通过率",
+            chip: "QUALITY",
+            chipClass: "green",
+            value: scoredRate == null ? "-" : pctFmt.format(scoredRate),
+            foot: `${summary.valid.length} 次有效 · ${summary.failed} 次失败`,
           });
+          document.getElementById("metric-2-bar-wrap").hidden = true;
 
-          text("chart-title", "Score History");
-          text("score-history-count", `${summary.valid.length} scored submissions`);
+          text("chart-title", "提交分数趋势");
+          text("score-history-count", `${summary.valid.length} 次有效提交`);
           document.getElementById("chart-mode-switch").hidden = true;
-          chartState = {
-            mode: "score",
-            useRankMode: false,
-            points: summary.valid
-              .slice()
-              .reverse()
-              .map((item) => ({
-                score: Number(item.score),
-                ranking: null,
-                label: formatSubmissionTime(item.submit_time),
-              })),
-          };
+          appState.useRankMode = false;
+          appState.chartMode = "score";
+          appState.points = summary.valid
+            .slice()
+            .reverse()
+            .map((item) => ({
+              score: Number(item.score),
+              ranking: null,
+              total: null,
+              label: formatShortTime(item.submit_time, "+08:00"),
+              fullLabel: formatFullTime(item.submit_time, "+08:00"),
+            }));
           renderBestRuns(summary.valid);
         } else {
-          const trackedHistory = (history?.items || []).filter(
+          const rawHistory = (history?.items || []).filter(
             (item) =>
               String(item.competition_url_id || "") === String(result?.competition_url_id || "") &&
               String(item.team || "").toLowerCase() === String(result?.team || "").toLowerCase() &&
               item.found
           );
+          const dedupedHistory = dedupeHistoryByRefresh(rawHistory);
 
           const leaderRow = top[0] || null;
           const leaderScore = numericValue(leaderRow?.score);
           const gapToLeader = score !== null && leaderScore !== null ? score - leaderScore : null;
+          const ratioToLeader = score !== null && leaderScore ? score / leaderScore : null;
 
           const cutoffRow = top[top.length - 1] || null;
           const cutoffScore = numericValue(cutoffRow?.score);
           const inTopRange = rank !== null && cutoffRow && rank <= Number(cutoffRow.ranking);
 
           let card3 = {
-            label: `Gap to Top ${top.length || 20}`,
-            chip: "cutoff",
+            label: `距 Top ${top.length || 20} 门槛`,
+            chip: "CUTOFF",
+            chipClass: "amber",
             value: "-",
-            foot: "Waiting for top leaderboard",
+            foot: "等待榜单数据",
           };
           if (inTopRange && rank > 1) {
             const aboveRow = top.find((row) => Number(row.ranking) === rank - 1);
             const aboveScore = numericValue(aboveRow?.score);
             const gapAbove = score !== null && aboveScore !== null ? score - aboveScore : null;
             card3 = {
-              label: `Gap to #${rank - 1}`,
-              chip: "next rank",
+              label: `距上一名 #${rank - 1}`,
+              chip: "NEXT",
+              chipClass: "amber",
               value: gapAbove === null ? "-" : signedFmt.format(gapAbove),
               foot: aboveRow ? `#${aboveRow.ranking} ${aboveRow.team_name} · ${fmt.format(aboveScore)}` : "-",
             };
@@ -1355,102 +2530,133 @@
             const secondScore = numericValue(secondRow?.score);
             const lead = score !== null && secondScore !== null ? score - secondScore : null;
             card3 = {
-              label: "Lead over #2",
-              chip: "margin",
+              label: "领先第 2 名",
+              chip: "MARGIN",
+              chipClass: "green",
               value: lead === null ? "-" : signedFmt.format(lead),
-              foot: secondRow ? `#2 ${secondRow.team_name} · ${fmt.format(secondScore)}` : "Rank #1",
+              foot: secondRow ? `#2 ${secondRow.team_name} · ${fmt.format(secondScore)}` : "当前榜首",
             };
           } else if (score !== null && cutoffScore !== null && cutoffRow) {
+            const diffPct = cutoffScore ? (score - cutoffScore) / cutoffScore : null;
             card3 = {
-              label: `Gap to Top ${cutoffRow.ranking}`,
-              chip: "cutoff",
+              label: `距 Top ${cutoffRow.ranking} 门槛`,
+              chip: "CUTOFF",
+              chipClass: "amber",
               value: signedFmt.format(score - cutoffScore),
-              foot: `#${cutoffRow.ranking} cutoff · ${fmt.format(cutoffScore)}`,
+              foot: `#${cutoffRow.ranking} 分数 ${fmt.format(cutoffScore)}${diffPct !== null ? `（${ratioFmt.format(diffPct)}）` : ""}`,
             };
           }
 
-          const trackedRanks = trackedHistory
-            .map((item) => numericValue(item.ranking))
-            .filter((val) => val !== null);
-          const bestTrackedRank = trackedRanks.length ? Math.min(...trackedRanks) : rank;
+          const trackedRanks = rawHistory.map((item) => numericValue(item.ranking)).filter((v) => v !== null);
+          const trackedScores = rawHistory.map((item) => numericValue(item.score)).filter((v) => v !== null);
+          const bestRank = trackedRanks.length ? Math.min(...trackedRanks) : rank;
+          const bestScore = trackedScores.length ? Math.max(...trackedScores) : score;
 
+          const relSubmit = formatRelativeTime(target.submit_time);
           setMetricCard(1, {
-            label: "Leaderboard Score",
-            chip: "current",
+            label: "当前榜单分数",
+            chip: "LIVE",
             value: score === null ? "-" : fmt.format(score),
-            foot: target.submit_time ? `Submitted ${formatApiTime(target.submit_time)}` : "No submission timestamp",
-          });
-          setMetricCard(2, {
-            label: "Gap to #1",
-            chip: "leader",
-            value: rank === 1 ? "Leader" : gapToLeader === null ? "-" : signedFmt.format(gapToLeader),
-            foot: leaderRow ? `#1 ${leaderRow.team_name} · ${fmt.format(leaderScore)}` : "No leader data",
-          });
-          setMetricCard(3, card3);
-          const snapCount = trackedHistory.length || (result?.found ? 1 : 0);
-          setMetricCard(4, {
-            label: "Percentile",
-            chip: "position",
-            value: rank !== null && total ? `Top ${percentFmt.format(rank / total)}` : "-",
-            foot:
-              bestTrackedRank !== null
-                ? `Best tracked #${fmt.format(bestTrackedRank)} · ${snapCount} snapshot${snapCount === 1 ? "" : "s"}`
-                : "Auto-tracked via Actions",
+            foot: target.submit_time
+              ? `提交于 ${formatShortTime(target.submit_time)}${relSubmit ? `（${relSubmit}）` : ""}`
+              : "暂无提交时间",
           });
 
-          const trendPoints = trackedHistory.length
-            ? trackedHistory.map((item) => ({
+          setMetricCard(2, {
+            label: "距榜首 #1",
+            chip: rank === 1 ? "FIRST" : "LEADER",
+            chipClass: rank === 1 ? "green" : "accent",
+            value: rank === 1 ? "当前第 1" : gapToLeader === null ? "-" : signedFmt.format(gapToLeader),
+            foot: leaderRow
+              ? `#1 分数 ${fmt.format(leaderScore)}${ratioToLeader ? ` · 已达 ${ratioFmt.format(ratioToLeader)}` : ""}`
+              : "暂无榜首数据",
+          });
+          if (ratioToLeader !== null && ratioToLeader > 0) {
+            document.getElementById("metric-2-bar-wrap").hidden = false;
+            document.getElementById("metric-2-bar").style.width = `${Math.min(100, ratioToLeader * 100).toFixed(2)}%`;
+          }
+
+          setMetricCard(3, card3);
+
+          const refreshCount = dedupedHistory.length || (result?.found ? 1 : 0);
+          setMetricCard(4, {
+            label: "追踪最佳排名",
+            chip: "PEAK",
+            chipClass: "green",
+            value: bestRank !== null ? `#${fmt.format(bestRank)}` : "-",
+            foot:
+              bestScore !== null
+                ? `最高分 ${fmt.format(bestScore)} · 已记录 ${refreshCount} 次榜更`
+                : "每 20 分钟自动追踪",
+          });
+
+          const trendPoints = dedupedHistory.length
+            ? dedupedHistory.map((item) => ({
                 score: numericValue(item.score),
                 ranking: numericValue(item.ranking),
-                label: formatApiTime(item.refresh_time || item.checked_at),
+                total: numericValue(item.total) ?? total,
+                label: formatShortTime(item.refresh_time || item.checked_at),
+                fullLabel: formatFullTime(item.refresh_time || item.checked_at),
               }))
             : result?.found
               ? [
                   {
                     score,
                     ranking: rank,
-                    label: formatApiTime(result.refresh_time || current.generated_at),
+                    total,
+                    label: formatShortTime(result.refresh_time || current.generated_at),
+                    fullLabel: formatFullTime(result.refresh_time || current.generated_at),
                   },
                 ]
               : [];
 
-          text("chart-title", "Tracked Progress");
-          text(
-            "score-history-count",
-            `${trendPoints.length} snapshot${trendPoints.length === 1 ? "" : "s"}`
-          );
+          text("chart-title", "榜单趋势追踪");
+          text("score-history-count", `${trendPoints.length} 次榜单刷新`);
           document.getElementById("chart-mode-switch").hidden = false;
-          chartState = {
-            mode: chartState.mode || "score",
-            useRankMode: true,
-            points: trendPoints,
-          };
+          appState.useRankMode = true;
+          appState.points = trendPoints;
           renderNearbyLeaderboard(result);
         }
 
-        renderRankingBars(result);
+        renderTopSection(result);
         drawTrendChart();
       }
 
-      function setupModeSwitch() {
-        const switcher = document.getElementById("chart-mode-switch");
-        switcher.addEventListener("click", (event) => {
-          const button = event.target.closest(".mode-btn");
-          if (!button) return;
-          const nextMode = button.dataset.mode;
-          if (!nextMode || nextMode === chartState.mode) return;
-          chartState.mode = nextMode;
-          switcher.querySelectorAll(".mode-btn").forEach((btn) => {
-            const active = btn.dataset.mode === nextMode;
-            btn.classList.toggle("active", active);
-            btn.setAttribute("aria-selected", active ? "true" : "false");
+      function setupSwitches() {
+        const chartSw = document.getElementById("chart-mode-switch");
+        chartSw.addEventListener("click", (event) => {
+          const btn = event.target.closest(".seg-btn");
+          if (!btn || btn.dataset.mode === appState.chartMode) return;
+          appState.chartMode = btn.dataset.mode;
+          chartSw.querySelectorAll(".seg-btn").forEach((el) => {
+            const active = el.dataset.mode === appState.chartMode;
+            el.classList.toggle("active", active);
+            el.setAttribute("aria-selected", active ? "true" : "false");
           });
+          appState.hoverIndex = null;
+          document.getElementById("chart-tooltip").classList.remove("visible");
           drawTrendChart();
+        });
+
+        const topSw = document.getElementById("top-view-switch");
+        topSw.addEventListener("click", (event) => {
+          const btn = event.target.closest(".seg-btn");
+          if (!btn || btn.dataset.view === appState.topView) return;
+          appState.topView = btn.dataset.view;
+          topSw.querySelectorAll(".seg-btn").forEach((el) => {
+            const active = el.dataset.view === appState.topView;
+            el.classList.toggle("active", active);
+            el.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          if (appState.result) renderTopSection(appState.result);
         });
       }
 
       async function main() {
-        setupModeSwitch();
+        initTheme();
+        setupSwitches();
+        bindChartInteraction();
+
         const [current, history, submissions] = await Promise.all([
           fetch("./data/rankings.json").then((res) => res.json()),
           fetch("./data/history.json").then((res) => res.json()).catch(() => ({ items: [] })),
@@ -1458,13 +2664,12 @@
         ]);
 
         if (current.errors && current.errors.length) {
-          document.querySelector(".dot").style.background = "#a35d00";
+          document.getElementById("live-dot").classList.add("warn");
         }
 
         const result = current.targets?.[0];
         if (!result) {
-          document.getElementById("table-wrap").innerHTML =
-            '<div class="error">No target data generated.</div>';
+          document.getElementById("table-wrap").innerHTML = '<div class="error">暂无目标比赛数据。</div>';
           return;
         }
 
@@ -1476,7 +2681,7 @@
 
       main().catch((error) => {
         document.getElementById("table-wrap").innerHTML =
-          `<div class="error">${esc(error.message)}</div>`;
+          `<div class="error">数据加载失败：${esc(error.message)}</div>`;
       });
     </script>
   </body>
