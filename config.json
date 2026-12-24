@@ -8,5 +8,5 @@
     }
   ],
   "page_size": 100,
-  "history_limit": 300
+  "history_limit": 1000
 }

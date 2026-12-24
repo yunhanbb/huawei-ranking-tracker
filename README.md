@@ -4,8 +4,7 @@
 
 ## GitHub Pages
 
-- 首页：<https://yunhanbb.github.io/huawei-ranking-tracker/>
-- CANN 社区任务统计：<https://yunhanbb.github.io/huawei-ranking-tracker/cann-tasks.html>
+- 看板首页：<https://yunhanbb.github.io/huawei-ranking-tracker/>
 
 ## 页面内容
 
@@ -23,23 +22,15 @@
 - 比赛页面：<https://developer.huaweicloud.com/competition/information/1300000410/ranking>
 - 队伍：`hid_rl3ei4awlp8cx6k`
 
-CANN 社区任务统计页展示 GitCode CANN 讨论页中的报名情况：
-
-- 来源讨论：<https://gitcode.com/org/cann/discussions/22>
-- 统计范围：2026-05-29 以后发布的报名评论
-- 任务范围：20 个 `20260529-*` 开发任务
-- 展示内容：每个任务的报名申请数量、任务状态、承接队伍、奖金和最近申请记录
-
 ## 自动更新
 
-`.github/workflows/update-and-deploy.yml` 会每小时运行一次，也可以在 GitHub Actions 页面手动触发。
+`.github/workflows/update-and-deploy.yml` 会每 20 分钟运行一次，也可以在 GitHub Actions 页面手动触发。
 
 每次运行会：
 
 1. 抓取华为云比赛排名数据，更新 `site/data/rankings.json` 和 `site/data/history.json`。
-2. 尽力抓取 CANN 社区任务讨论数据，更新 `site/data/cann_tasks.json`（失败不会阻塞榜单更新与部署）。
-3. 将更新后的数据提交回仓库。
-4. 使用 GitHub Pages 部署 `site/` 目录。
+2. 将更新后的数据提交回仓库。
+3. 使用 GitHub Pages 部署 `site/` 目录。
 
 ## 修改监控目标
 
@@ -56,7 +47,7 @@ CANN 社区任务统计页展示 GitCode CANN 讨论页中的报名情况：
     }
   ],
   "page_size": 100,
-  "history_limit": 300
+  "history_limit": 1000
 }
 ```
 

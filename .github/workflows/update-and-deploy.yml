@@ -6,7 +6,7 @@ on:
     branches:
       - main
   schedule:
-    - cron: "0 * * * *"
+    - cron: "*/20 * * * *"
 
 permissions:
   contents: write
@@ -29,10 +29,6 @@ jobs:
 
       - name: Fetch latest ranking
         run: python scripts/update_rankings.py
-
-      - name: Fetch CANN community tasks (best effort)
-        continue-on-error: true
-        run: python scripts/update_cann_tasks.py
 
       - name: Commit updated data
         run: |
