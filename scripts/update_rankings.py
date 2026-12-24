@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+from __future__ import annotations
+
 import json
 import ssl
 import sys
@@ -17,28 +19,42 @@ DATA_DIR = ROOT / "site" / "data"
 CURRENT_PATH = DATA_DIR / "rankings.json"
 HISTORY_PATH = DATA_DIR / "history.json"
 
-BASE = "https://devdata2.huaweicloud.cn"
-DETAIL_URL = (
-    BASE
-    + "/rest/developer/fwdo/rest/developer/servlet"
-    + "/hdcompetitionservice/v1/competition/get-competition-detail"
+DEFAULT_SITE_ORIGIN = "https://developer.huaweicloud.com"
+DETAIL_PATH = (
+    "/rest/developer/fwdo/rest/developer/servlet"
+    "/hdcompetitionservice/v1/competition/get-competition-detail"
 )
-RANKING_URL = (
-    BASE
-    + "/rest/developer/fwdo/rest/developer/servlet"
-    + "/hdcompetitionservice/v1/teams/ranking"
+RANKING_PATH = (
+    "/rest/developer/fwdo/rest/developer/servlet"
+    "/hdcompetitionservice/v1/teams/ranking"
 )
+NEARBY_RADIUS = 5
+TOP_LIMIT = 20
 
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
+def api_hosts_for_referer(referer: str) -> tuple[str, str]:
+    parsed = urlparse(referer)
+    if parsed.scheme and parsed.netloc:
+        origin = f"{parsed.scheme}://{parsed.netloc}"
+        api_base = (
+            "https://devdata2.huaweicloud.cn"
+            if parsed.netloc.endswith(".cn")
+            else "https://devdata2.huaweicloud.com"
+        )
+        return api_base, origin
+    return "https://devdata2.huaweicloud.com", DEFAULT_SITE_ORIGIN
+
+
 def post_json(url: str, payload: dict[str, Any], referer: str, retries: int = 3) -> dict[str, Any]:
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    _, origin = api_hosts_for_referer(referer)
     headers = {
         "Content-Type": "application/json",
-        "Origin": "https://developer.huaweicloud.cn",
+        "Origin": origin,
         "Referer": referer,
         "User-Agent": "Mozilla/5.0 huawei-ranking-tracker/1.0",
     }
@@ -96,28 +112,45 @@ def ranking_payload(response: dict[str, Any]) -> dict[str, Any]:
     return response
 
 
-def find_team(rows: list[dict[str, Any]], team: str) -> dict[str, Any] | None:
+def matches_team(row: dict[str, Any], needle: str) -> bool:
+    values = [
+        row.get("team_name"),
+        row.get("team_id"),
+        row.get("user_id"),
+        row.get("domain_name"),
+    ]
+    for user in row.get("user_list") or []:
+        if isinstance(user, dict):
+            values.extend(
+                [
+                    user.get("domain_name"),
+                    user.get("user_name"),
+                    user.get("user_id"),
+                    user.get("domain_id"),
+                ]
+            )
+    return any(str(value).strip().lower() == needle for value in values if value is not None)
+
+
+def find_team_index(rows: list[dict[str, Any]], team: str) -> int | None:
     needle = team.strip().lower()
-    for row in rows:
-        values = [
-            row.get("team_name"),
-            row.get("team_id"),
-            row.get("user_id"),
-            row.get("domain_name"),
-        ]
-        if any(str(value).strip().lower() == needle for value in values if value is not None):
-            return row
+    for index, row in enumerate(rows):
+        if matches_team(row, needle):
+            return index
     return None
 
 
 def fetch_target(target: dict[str, Any], page_size: int) -> dict[str, Any]:
     competition_url_id = extract_url_id(target)
     referer = target.get("competition_url") or (
-        f"https://developer.huaweicloud.cn/competition/information/{competition_url_id}/ranking"
+        f"{DEFAULT_SITE_ORIGIN}/competition/information/{competition_url_id}/ranking"
     )
+    api_base, _ = api_hosts_for_referer(referer)
+    detail_url = api_base + DETAIL_PATH
+    ranking_url = api_base + RANKING_PATH
 
     detail = first_result(
-        post_json(DETAIL_URL, {"competition_id": competition_url_id}, referer=referer)
+        post_json(detail_url, {"competition_id": competition_url_id}, referer=referer)
     )
     stage_id = target.get("stage_id") or detail.get("current_stage_id")
     if not stage_id:
@@ -127,9 +160,11 @@ def fetch_target(target: dict[str, Any], page_size: int) -> dict[str, Any]:
     if competition_type is None:
         competition_type = detail.get("type", 0)
 
-    offset = 1
+    # Huawei's teams/ranking endpoint uses 1-based page numbers in the `offset` field.
+    page = 1
     all_rows: list[dict[str, Any]] = []
-    target_row: dict[str, Any] | None = None
+    seen_row_keys: set[str] = set()
+    target_index: int | None = None
     total = None
     refresh_time = None
     stage_name = None
@@ -139,11 +174,11 @@ def fetch_target(target: dict[str, Any], page_size: int) -> dict[str, Any]:
             "competition_id": competition_url_id,
             "stage_id": stage_id,
             "area_id": target.get("area_id", ""),
-            "offset": offset,
+            "offset": page,
             "limit": page_size,
             "competition_type": competition_type,
         }
-        ranking = ranking_payload(post_json(RANKING_URL, payload, referer=referer))
+        ranking = ranking_payload(post_json(ranking_url, payload, referer=referer))
         if ranking.get("error_code"):
             raise RuntimeError(f"ranking API error: {ranking}")
 
@@ -151,17 +186,45 @@ def fetch_target(target: dict[str, Any], page_size: int) -> dict[str, Any]:
         if not isinstance(rows, list):
             raise RuntimeError(f"unexpected ranking rows: {ranking}")
 
-        all_rows.extend(rows)
-        target_row = target_row or find_team(rows, str(target["team"]))
+        new_rows: list[dict[str, Any]] = []
+        for row in rows:
+            row_key = str(row.get("id") or row.get("team_id") or f"{row.get('ranking')}:{row.get('team_name')}")
+            if row_key not in seen_row_keys:
+                seen_row_keys.add(row_key)
+                new_rows.append(row)
+
+        if not new_rows:
+            break
+
+        base_index = len(all_rows)
+        all_rows.extend(new_rows)
+        if target_index is None:
+            local_index = find_team_index(new_rows, str(target["team"]))
+            if local_index is not None:
+                target_index = base_index + local_index
+
         total = ranking.get("total", total)
         refresh_time = ranking.get("refresh_time", refresh_time)
         stage_name = ranking.get("stage_name", stage_name)
 
-        if target_row or not rows:
+        reached_end = isinstance(total, int) and len(all_rows) >= total
+        if reached_end or len(rows) < page_size:
             break
-        if isinstance(total, int) and offset + page_size > total:
+        if (
+            target_index is not None
+            and len(all_rows) >= TOP_LIMIT
+            and len(all_rows) >= target_index + NEARBY_RADIUS + 1
+        ):
             break
-        offset += page_size
+
+        page += 1
+
+    target_row = all_rows[target_index] if target_index is not None else None
+    nearby_rows: list[dict[str, Any]] = []
+    if target_index is not None:
+        start = max(0, target_index - NEARBY_RADIUS)
+        end = min(len(all_rows), target_index + NEARBY_RADIUS + 1)
+        nearby_rows = all_rows[start:end]
 
     return {
         "name": target.get("name") or detail.get("title") or competition_url_id,
@@ -169,6 +232,9 @@ def fetch_target(target: dict[str, Any], page_size: int) -> dict[str, Any]:
         "competition_url_id": competition_url_id,
         "competition_id": detail.get("competition_id"),
         "competition_title": detail.get("title"),
+        "end_time": detail.get("end_time") or detail.get("countdown"),
+        "registered_team_num": detail.get("registered_team_num"),
+        "registered_person_num": detail.get("registered_person_num"),
         "team": target["team"],
         "stage_id": stage_id,
         "stage_name": stage_name,
@@ -176,7 +242,8 @@ def fetch_target(target: dict[str, Any], page_size: int) -> dict[str, Any]:
         "refresh_time": refresh_time,
         "found": target_row is not None,
         "target": target_row,
-        "top": all_rows[:20],
+        "nearby": nearby_rows,
+        "top": all_rows[:TOP_LIMIT],
     }
 
 
@@ -230,6 +297,8 @@ def main() -> int:
                 "found": result.get("found"),
                 "ranking": row.get("ranking"),
                 "score": row.get("score"),
+                "total": result.get("total"),
+                "submit_time": row.get("submit_time"),
                 "ranking_change": row.get("ranking_change"),
                 "ranking_change_num": row.get("ranking_change_num"),
                 "refresh_time": result.get("refresh_time"),

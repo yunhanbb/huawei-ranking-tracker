@@ -11,13 +11,16 @@
 
 首页展示华为云开发者大赛指定队伍的公开榜单信息：
 
-- 当前排名、分数、参赛阶段和榜单刷新时间
+- 当前排名、排位变动、百分比位置、分数、参赛阶段、截榜时间与榜单刷新时间
+- 与第 1 名、Top 20 门槛的分差概览
+- 基于自动抓取快照（`site/data/history.json`）的分数 / 排名趋势图（支持一键切换；若提供当前期比赛的 `site/data/submission_history.json` 则自动展示提交历史与评分率）
+- 目标队伍附近的邻近榜单对比（前后各 5 名及分差）
 - Top 20 排名分数柱状图
-- 提交历史中的最佳成绩、最近提交和成功评分比例
 
 当前默认监控目标：
 
-- 比赛页面：<https://developer.huaweicloud.cn/competition/information/1300000256/ranking>
+- 比赛：华为算法挑战赛第40期-大规模推理请求内核图在线调度难题
+- 比赛页面：<https://developer.huaweicloud.com/competition/information/1300000410/ranking>
 - 队伍：`hid_rl3ei4awlp8cx6k`
 
 CANN 社区任务统计页展示 GitCode CANN 讨论页中的报名情况：
@@ -34,7 +37,7 @@ CANN 社区任务统计页展示 GitCode CANN 讨论页中的报名情况：
 每次运行会：
 
 1. 抓取华为云比赛排名数据，更新 `site/data/rankings.json` 和 `site/data/history.json`。
-2. 抓取 CANN 社区任务讨论数据，更新 `site/data/cann_tasks.json`。
+2. 尽力抓取 CANN 社区任务讨论数据，更新 `site/data/cann_tasks.json`（失败不会阻塞榜单更新与部署）。
 3. 将更新后的数据提交回仓库。
 4. 使用 GitHub Pages 部署 `site/` 目录。
 
@@ -46,9 +49,9 @@ CANN 社区任务统计页展示 GitCode CANN 讨论页中的报名情况：
 {
   "targets": [
     {
-      "name": "Huawei Algorithm Challenge 37",
-      "competition_url": "https://developer.huaweicloud.cn/competition/information/1300000256/ranking",
-      "competition_url_id": "1300000256",
+      "name": "Huawei Algorithm Challenge 40",
+      "competition_url": "https://developer.huaweicloud.com/competition/information/1300000410/ranking",
+      "competition_url_id": "1300000410",
       "team": "hid_rl3ei4awlp8cx6k"
     }
   ],
@@ -57,4 +60,4 @@ CANN 社区任务统计页展示 GitCode CANN 讨论页中的报名情况：
 }
 ```
 
-`team` 可以填写队伍名或接口里的 `team_id`。如果要固定某个赛段，可以在目标里补充 `stage_id`。
+`team` 可以填写队伍名、队伍 ID 或成员用户名（如 `hyosungsink`）。如果要固定某个赛段，可以在目标里补充 `stage_id`。

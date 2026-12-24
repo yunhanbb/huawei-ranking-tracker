@@ -21,29 +21,42 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
       - name: Fetch latest ranking
-        run: |
-          python scripts/update_rankings.py
-          python scripts/update_cann_tasks.py
+        run: python scripts/update_rankings.py
+
+      - name: Fetch CANN community tasks (best effort)
+        continue-on-error: true
+        run: python scripts/update_cann_tasks.py
 
       - name: Commit updated data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add site/data/*.json
-          git diff --cached --quiet || git commit -m "Update ranking data"
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "Update ranking data"
+            git push
+          fi
 
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
-      - uses: actions/deploy-pages@v4
+  deploy:
+    needs: update
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

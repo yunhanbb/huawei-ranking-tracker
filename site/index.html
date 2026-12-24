@@ -21,6 +21,8 @@
         --green: #167a4d;
         --amber: #a35d00;
         --red-soft: #fff1f1;
+        --green-soft: #eef7f0;
+        --amber-soft: #fff4e5;
         --teal-soft: #e8f6f6;
         --shadow: 0 10px 24px rgba(28, 38, 48, 0.08);
       }
@@ -139,6 +141,10 @@
         font-weight: 700;
       }
 
+      .button-link:hover {
+        border-color: var(--ink);
+      }
+
       .hero {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
@@ -158,6 +164,7 @@
         font-size: 36px;
         line-height: 1.06;
         letter-spacing: 0;
+        overflow-wrap: anywhere;
       }
 
       .subtitle {
@@ -189,11 +196,18 @@
       }
 
       .rank-tile {
-        min-width: 190px;
+        min-width: 210px;
         padding: 18px;
         border: 1px solid #f0c3c7;
         border-radius: 8px;
         background: var(--red-soft);
+      }
+
+      .rank-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
       }
 
       .rank-label {
@@ -202,12 +216,39 @@
         font-weight: 700;
       }
 
+      .delta-pill {
+        display: inline-flex;
+        align-items: center;
+        min-height: 22px;
+        padding: 0 8px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .delta-pill.up {
+        border-color: #b7e2c8;
+        background: var(--green-soft);
+        color: var(--green);
+      }
+
+      .delta-pill.down {
+        border-color: #f3c4c7;
+        background: #ffe7e8;
+        color: var(--accent);
+      }
+
       .rank-number {
         margin-top: 8px;
         color: var(--accent);
         font-size: 52px;
         line-height: 0.95;
         font-weight: 900;
+        font-variant-numeric: tabular-nums;
       }
 
       .rank-note {
@@ -273,11 +314,12 @@
         color: var(--teal);
         font-size: 12px;
         font-weight: 800;
+        text-transform: lowercase;
       }
 
       .history-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1.3fr) minmax(320px, 0.7fr);
+        grid-template-columns: minmax(0, 1.25fr) minmax(340px, 0.75fr);
         gap: 16px;
         align-items: stretch;
         margin-bottom: 16px;
@@ -319,14 +361,54 @@
         letter-spacing: 0;
       }
 
+      .panel-head-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
       .panel-kicker {
         color: var(--muted);
         font-size: 13px;
         white-space: nowrap;
       }
 
+      .mode-switch {
+        display: inline-flex;
+        padding: 2px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface-2);
+      }
+
+      .mode-switch[hidden] {
+        display: none;
+      }
+
+      .mode-btn {
+        border: 0;
+        border-radius: 6px;
+        padding: 4px 10px;
+        background: transparent;
+        color: var(--muted);
+        font: inherit;
+        font-size: 12px;
+        font-weight: 750;
+        cursor: pointer;
+      }
+
+      .mode-btn.active {
+        background: var(--ink);
+        color: #fff;
+      }
+
       .chart-wrap {
         flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
         padding: 12px 14px 16px;
       }
 
@@ -340,7 +422,7 @@
         display: flex;
         justify-content: space-between;
         gap: 12px;
-        margin: 0 4px;
+        margin: 8px 4px 0;
         color: var(--muted);
         font-size: 12px;
       }
@@ -442,49 +524,10 @@
         display: flex;
         justify-content: space-between;
         gap: 12px;
+        flex-wrap: wrap;
         margin-top: 14px;
         color: var(--muted);
         font-size: 12px;
-      }
-
-      .table-scroll {
-        width: 100%;
-        overflow-x: auto;
-      }
-
-      table {
-        width: 100%;
-        min-width: 640px;
-        border-collapse: collapse;
-      }
-
-      th,
-      td {
-        padding: 13px 16px;
-        border-bottom: 1px solid var(--line);
-        text-align: left;
-        vertical-align: middle;
-      }
-
-      th {
-        color: var(--muted);
-        background: var(--surface-2);
-        font-size: 12px;
-        font-weight: 850;
-        text-transform: uppercase;
-      }
-
-      tbody tr:hover {
-        background: #fbfcfd;
-      }
-
-      tbody tr:last-child td {
-        border-bottom: 0;
-      }
-
-      .team-name {
-        color: var(--ink);
-        font-weight: 750;
       }
 
       .mono {
@@ -496,60 +539,92 @@
         font-weight: 800;
       }
 
-      .score-fail {
-        color: #9b1c1f;
-        font-weight: 800;
-      }
-
-      .feedback {
-        display: inline-flex;
-        align-items: center;
-        min-height: 24px;
-        padding: 0 9px;
-        border-radius: 8px;
-        background: #eef7f0;
-        color: var(--green);
-        font-size: 12px;
-        font-weight: 800;
-      }
-
-      .feedback.fail {
-        background: #fff1e5;
+      .score-gap {
         color: var(--amber);
+        font-weight: 750;
       }
 
       .compact-list {
         flex: 1;
-        padding: 12px 16px 16px;
+        padding: 8px 14px 12px;
+        max-height: 368px;
+        overflow-y: auto;
       }
 
       .list-row {
         display: grid;
-        grid-template-columns: 1fr auto;
-        gap: 14px;
-        padding: 13px 0;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px;
+        align-items: center;
+        padding: 9px 10px;
         border-bottom: 1px solid var(--line);
+        border-radius: 6px;
       }
 
       .list-row:last-child {
         border-bottom: 0;
       }
 
+      .list-row.is-target {
+        background: var(--red-soft);
+        border: 1px solid #f0c3c7;
+        margin: 2px 0;
+      }
+
       .list-title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
         color: var(--ink);
+        font-size: 13px;
         font-weight: 800;
+        min-width: 0;
+      }
+
+      .list-title-text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .rank-badge {
+        flex: 0 0 auto;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .list-row.is-target .rank-badge {
+        color: var(--accent);
+      }
+
+      .you-badge {
+        flex: 0 0 auto;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #fff;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
       }
 
       .list-meta {
-        margin-top: 4px;
+        margin-top: 2px;
         color: var(--muted);
-        font-size: 12px;
+        font-size: 11px;
         line-height: 1.35;
       }
 
       .list-score {
         text-align: right;
+        font-size: 13px;
         font-weight: 850;
+      }
+
+      .list-delta {
+        margin-top: 2px;
+        font-size: 11px;
+        font-weight: 700;
       }
 
       .empty,
@@ -576,6 +651,9 @@
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
+        .compact-list {
+          max-height: none;
+        }
       }
 
       @media (max-width: 640px) {
@@ -621,6 +699,10 @@
           flex-direction: column;
         }
 
+        .panel-head-right {
+          justify-content: flex-start;
+        }
+
         canvas {
           height: 250px;
         }
@@ -664,10 +746,14 @@
             <span class="tag" id="stage-tag">Stage -</span>
             <span class="tag" id="total-tag">Teams -</span>
             <span class="tag" id="refresh-tag">Ranking refresh -</span>
+            <span class="tag" id="end-tag" hidden>Ends -</span>
           </div>
         </div>
         <div class="rank-tile">
-          <div class="rank-label">Current Rank</div>
+          <div class="rank-head">
+            <div class="rank-label">Current Rank</div>
+            <span class="delta-pill" id="rank-change" hidden>-</span>
+          </div>
           <div class="rank-number" id="rank">-</div>
           <div class="rank-note" id="rank-note">Waiting for ranking data</div>
         </div>
@@ -675,32 +761,50 @@
 
       <section class="metrics" aria-label="summary metrics">
         <div class="metric">
-          <div class="metric-label">Leaderboard Score <span class="chip">current</span></div>
-          <div class="metric-value mono" id="score">-</div>
-          <div class="metric-foot" id="score-foot">Latest published ranking score</div>
+          <div class="metric-label">
+            <span id="metric-1-label">Leaderboard Score</span>
+            <span class="chip" id="metric-1-chip">current</span>
+          </div>
+          <div class="metric-value mono" id="metric-1-value">-</div>
+          <div class="metric-foot" id="metric-1-foot">Latest published ranking score</div>
         </div>
         <div class="metric">
-          <div class="metric-label">Best Submission <span class="chip">history</span></div>
-          <div class="metric-value mono" id="best-score">-</div>
-          <div class="metric-foot" id="best-score-foot">From submission history</div>
+          <div class="metric-label">
+            <span id="metric-2-label">Gap to #1</span>
+            <span class="chip" id="metric-2-chip">leader</span>
+          </div>
+          <div class="metric-value mono" id="metric-2-value">-</div>
+          <div class="metric-foot" id="metric-2-foot">Distance from top score</div>
         </div>
         <div class="metric">
-          <div class="metric-label">Latest Submission <span class="chip">snapshot</span></div>
-          <div class="metric-value mono" id="latest-score">-</div>
-          <div class="metric-foot" id="latest-score-foot">Most recent submitted result</div>
+          <div class="metric-label">
+            <span id="metric-3-label">Gap to Top 20</span>
+            <span class="chip" id="metric-3-chip">cutoff</span>
+          </div>
+          <div class="metric-value mono" id="metric-3-value">-</div>
+          <div class="metric-foot" id="metric-3-foot">Distance from Top 20</div>
         </div>
         <div class="metric">
-          <div class="metric-label">Scored Rate <span class="chip">quality</span></div>
-          <div class="metric-value mono" id="scored-rate">-</div>
-          <div class="metric-foot" id="scored-rate-foot">Successful scoring ratio</div>
+          <div class="metric-label">
+            <span id="metric-4-label">Percentile</span>
+            <span class="chip" id="metric-4-chip">position</span>
+          </div>
+          <div class="metric-value mono" id="metric-4-value">-</div>
+          <div class="metric-foot" id="metric-4-foot">Relative standing on leaderboard</div>
         </div>
       </section>
 
       <section class="history-grid">
         <section class="panel">
           <div class="panel-head">
-            <h2>Score History</h2>
-            <span class="panel-kicker" id="score-history-count">-</span>
+            <h2 id="chart-title">Score History</h2>
+            <div class="panel-head-right">
+              <span class="panel-kicker" id="score-history-count">-</span>
+              <div class="mode-switch" id="chart-mode-switch" hidden role="tablist" aria-label="Chart metric">
+                <button class="mode-btn active" type="button" data-mode="score" aria-selected="true">Score</button>
+                <button class="mode-btn" type="button" data-mode="rank" aria-selected="false">Rank</button>
+              </div>
+            </div>
           </div>
           <div class="chart-wrap">
             <canvas id="chart"></canvas>
@@ -713,10 +817,10 @@
 
         <section class="panel">
           <div class="panel-head">
-            <h2>Best Runs</h2>
-            <span class="panel-kicker" id="best-runs-count">-</span>
+            <h2 id="side-title">Nearby Leaderboard</h2>
+            <span class="panel-kicker" id="side-count">-</span>
           </div>
-          <div class="compact-list" id="best-runs"></div>
+          <div class="compact-list" id="side-list"></div>
         </section>
       </section>
 
@@ -731,6 +835,7 @@
 
     <script>
       const fmt = new Intl.NumberFormat("zh-CN");
+      const signedFmt = new Intl.NumberFormat("zh-CN", { signDisplay: "exceptZero" });
       const percentFmt = new Intl.NumberFormat("zh-CN", {
         maximumFractionDigits: 1,
         style: "percent",
@@ -740,7 +845,11 @@
         timeStyle: "short",
       });
 
-      let latestScoreItems = [];
+      let chartState = {
+        mode: "score",
+        points: [],
+        useRankMode: false,
+      };
 
       function text(id, value) {
         const element = document.getElementById(id);
@@ -756,20 +865,51 @@
           .replaceAll("'", "&#039;");
       }
 
-      function parseTime(value) {
+      function parseTime(value, defaultZone = "Z") {
         if (!value) return null;
-        const date = new Date(value.includes("T") ? value : value.replace(" ", "T") + "+08:00");
+        const raw = String(value).trim();
+        let iso = raw;
+        if (!raw.includes("T")) {
+          iso = raw.replace(" ", "T") + defaultZone;
+        } else if (!/[zZ]|[+-]\d{2}:?\d{2}$/.test(raw)) {
+          iso = raw + defaultZone;
+        }
+        const date = new Date(iso);
         return Number.isNaN(date.valueOf()) ? null : date;
       }
 
-      function formatTime(value) {
-        const date = parseTime(value);
+      function formatApiTime(value) {
+        const date = parseTime(value, "Z");
         return date ? timeFmt.format(date) : value || "-";
       }
 
-      function numericScore(value) {
-        const score = Number(value);
-        return Number.isFinite(score) ? score : null;
+      function formatSubmissionTime(value) {
+        const date = parseTime(value, "+08:00");
+        return date ? timeFmt.format(date) : value || "-";
+      }
+
+      function numericValue(value) {
+        if (value === null || value === undefined || value === "") return null;
+        const num = Number(value);
+        return Number.isFinite(num) ? num : null;
+      }
+
+      function isMatchingTeam(row, targetTeam) {
+        const needle = String(targetTeam || "").trim().toLowerCase();
+        if (!needle || !row) return false;
+        const candidates = [row.team_name, row.team_id, row.user_id, row.domain_name];
+        for (const user of row.user_list || []) {
+          candidates.push(user?.domain_name, user?.user_name, user?.user_id, user?.domain_id);
+        }
+        return candidates.some((val) => val != null && String(val).trim().toLowerCase() === needle);
+      }
+
+      function submissionsMatchTarget(submissions, result) {
+        if (!submissions || !Array.isArray(submissions.items) || !submissions.items.length) return false;
+        const urlId = String(result?.competition_url_id || "");
+        if (!urlId) return false;
+        if (submissions.competition_url_id && String(submissions.competition_url_id) === urlId) return true;
+        return String(submissions.source_url || "").includes(`/${urlId}/`);
       }
 
       function renderRankingBars(result) {
@@ -778,20 +918,30 @@
           document.getElementById("table-wrap").innerHTML = '<div class="empty">No ranking rows found.</div>';
           return;
         }
-        const targetTeam = String(result.team || "").toLowerCase();
-        const scores = rows.map((row) => Number(row.score)).filter((score) => Number.isFinite(score));
+        const scores = rows.map((row) => numericValue(row.score)).filter((score) => score !== null);
         const minScore = Math.min(...scores);
         const maxScore = Math.max(...scores);
         const span = Math.max(1, maxScore - minScore);
-        const targetRow = rows.find(
-          (row) =>
-            String(row.team_name || "").toLowerCase() === targetTeam ||
-            String(row.team_id || "").toLowerCase() === targetTeam
-        );
+        const targetRowInTop = rows.find((row) => isMatchingTeam(row, result.team));
+        const target = result.target;
+        const targetScore = numericValue(target?.score);
+        const cutoffRow = rows[rows.length - 1];
+        const cutoffScore = numericValue(cutoffRow?.score);
+
         text(
           "ranking-summary",
-          `${rows.length} ranks · score range ${fmt.format(minScore)}-${fmt.format(maxScore)}`
+          `Top ${rows.length} · score range ${fmt.format(minScore)}-${fmt.format(maxScore)}`
         );
+
+        let rightLegend = "Target not found on leaderboard";
+        if (targetRowInTop) {
+          rightLegend = `Target #${targetRowInTop.ranking} · ${fmt.format(targetRowInTop.score)}`;
+        } else if (result.found && target) {
+          const gap = targetScore !== null && cutoffScore !== null ? targetScore - cutoffScore : null;
+          const gapText = gap !== null ? ` · gap to #${cutoffRow.ranking}: ${signedFmt.format(gap)}` : "";
+          rightLegend = `Target #${target.ranking} · ${fmt.format(target.score)}${gapText}`;
+        }
+
         document.getElementById("table-wrap").innerHTML = `
           <div class="ranking-bars" style="--bar-count: ${rows.length}">
             <div class="bar-scale">
@@ -802,12 +952,10 @@
               ${rows
                 .map((row) => {
                   const score = Number(row.score);
-                  const isTarget =
-                    String(row.team_name || "").toLowerCase() === targetTeam ||
-                    String(row.team_id || "").toLowerCase() === targetTeam;
+                  const isTarget = isMatchingTeam(row, result.team);
                   const percent = Number.isFinite(score) ? 18 + ((score - minScore) / span) * 82 : 18;
                   return `
-                    <div class="bar-item ${isTarget ? "target" : ""}" data-score="${fmt.format(score)}" title="Rank ${esc(row.ranking)} · ${fmt.format(score)}">
+                    <div class="bar-item ${isTarget ? "target" : ""}" data-score="${fmt.format(score)}" title="Rank #${esc(row.ranking)} · ${esc(row.team_name)} · ${fmt.format(score)}">
                       <div class="bar" style="--height: ${percent.toFixed(2)}%"></div>
                     </div>
                   `;
@@ -817,16 +965,14 @@
             <div class="rank-axis" aria-label="rank axis">
               ${rows
                 .map((row) => {
-                  const isTarget =
-                    String(row.team_name || "").toLowerCase() === targetTeam ||
-                    String(row.team_id || "").toLowerCase() === targetTeam;
+                  const isTarget = isMatchingTeam(row, result.team);
                   return `<span class="${isTarget ? "target" : ""}">${esc(row.ranking)}</span>`;
                 })
                 .join("")}
             </div>
             <div class="bar-legend">
               <span>Rank 1 to ${esc(rows[rows.length - 1].ranking)}</span>
-              <span>${targetRow ? `Target #${esc(targetRow.ranking)} · ${fmt.format(targetRow.score)}` : "Target not in top range"}</span>
+              <span>${esc(rightLegend)}</span>
             </div>
           </div>
         `;
@@ -835,7 +981,7 @@
       function summarizeSubmissions(data) {
         const items = Array.isArray(data?.items) ? data.items : [];
         const valid = items.filter((item) => {
-          const score = numericScore(item.score);
+          const score = numericValue(item.score);
           return score !== null && score >= 0;
         });
         const failed = items.length - valid.length;
@@ -848,22 +994,23 @@
       }
 
       function renderBestRuns(valid) {
+        text("side-title", "Best Runs");
         const best = valid
           .slice()
           .sort((a, b) => Number(b.score) - Number(a.score))
           .slice(0, 5);
-        text("best-runs-count", `${best.length} runs`);
+        text("side-count", `${best.length} runs`);
         if (!best.length) {
-          document.getElementById("best-runs").innerHTML = '<div class="empty">No scored submissions yet.</div>';
+          document.getElementById("side-list").innerHTML = '<div class="empty">No scored submissions yet.</div>';
           return;
         }
-        document.getElementById("best-runs").innerHTML = best
+        document.getElementById("side-list").innerHTML = best
           .map(
             (item, index) => `
               <div class="list-row">
                 <div>
-                  <div class="list-title">#${index + 1} · ${esc(item.work_name)}</div>
-                  <div class="list-meta">${formatTime(item.submit_time)} · page ${esc(item.page)}</div>
+                  <div class="list-title"><span class="rank-badge">#${index + 1}</span><span class="list-title-text">${esc(item.work_name)}</span></div>
+                  <div class="list-meta">${esc(formatSubmissionTime(item.submit_time))} · page ${esc(item.page)}</div>
                 </div>
                 <div class="list-score mono score-ok">${fmt.format(item.score)}</div>
               </div>
@@ -872,8 +1019,56 @@
           .join("");
       }
 
-      function drawScoreHistory(items) {
-        latestScoreItems = items || latestScoreItems;
+      function renderNearbyLeaderboard(result) {
+        text("side-title", "Nearby Leaderboard");
+        const nearby = Array.isArray(result.nearby) ? result.nearby : [];
+        const targetScore = numericValue(result.target?.score);
+
+        if (!nearby.length) {
+          text("side-count", "0 teams");
+          document.getElementById("side-list").innerHTML =
+            '<div class="empty">Nearby ranks will appear once the team is located on the leaderboard.</div>';
+          return;
+        }
+
+        const firstRank = nearby[0].ranking;
+        const lastRank = nearby[nearby.length - 1].ranking;
+        text("side-count", `Rank #${firstRank}–#${lastRank}`);
+
+        document.getElementById("side-list").innerHTML = nearby
+          .map((row) => {
+            const isTarget = isMatchingTeam(row, result.team);
+            const score = numericValue(row.score);
+            const delta = score !== null && targetScore !== null ? score - targetScore : null;
+            let deltaHtml = "";
+            if (isTarget) {
+              deltaHtml = '<div class="list-delta" style="color: var(--accent)">Tracked team</div>';
+            } else if (delta !== null) {
+              const cls = delta > 0 ? "score-gap" : "score-ok";
+              deltaHtml = `<div class="list-delta mono ${cls}">${esc(signedFmt.format(delta))}</div>`;
+            }
+
+            return `
+              <div class="list-row ${isTarget ? "is-target" : ""}">
+                <div style="min-width: 0">
+                  <div class="list-title">
+                    <span class="rank-badge">#${esc(row.ranking)}</span>
+                    <span class="list-title-text" title="${esc(row.team_name)}">${esc(row.team_name)}</span>
+                    ${isTarget ? '<span class="you-badge">You</span>' : ""}
+                  </div>
+                  <div class="list-meta">Submitted ${esc(formatApiTime(row.submit_time))}</div>
+                </div>
+                <div class="list-score mono">
+                  <div>${score === null ? "-" : fmt.format(score)}</div>
+                  ${deltaHtml}
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function drawTrendChart() {
         const canvas = document.getElementById("chart");
         const rect = canvas.getBoundingClientRect();
         const dpr = window.devicePixelRatio || 1;
@@ -885,34 +1080,46 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, width, height);
 
-        const points = (latestScoreItems || [])
-          .filter((item) => {
-            const score = numericScore(item.score);
-            return score !== null && score >= 0;
-          })
-          .slice()
-          .reverse();
+        const isRank = chartState.mode === "rank" && chartState.useRankMode;
+        const points = chartState.points.filter((point) =>
+          isRank ? numericValue(point.ranking) !== null : numericValue(point.score) !== null
+        );
 
         if (!points.length) {
           ctx.fillStyle = "#687789";
-          ctx.font = "16px sans-serif";
-          ctx.fillText("No score history yet", 24, 44);
+          ctx.font = "15px sans-serif";
+          ctx.fillText("No history snapshots yet", 24, 44);
+          text("chart-start", "-");
+          text("chart-end", "-");
           return;
         }
 
-        const scores = points.map((item) => Number(item.score));
-        const minScore = Math.min(...scores);
-        const maxScore = Math.max(...scores);
-        const padLeft = width < 520 ? 86 : 96;
+        const values = points.map((point) => Number(isRank ? point.ranking : point.score));
+        let minVal = Math.min(...values);
+        let maxVal = Math.max(...values);
+        if (minVal === maxVal) {
+          const pad = isRank ? Math.max(5, Math.round(minVal * 0.1)) : Math.max(1000, Math.round(Math.abs(minVal) * 0.002));
+          minVal = isRank ? Math.max(1, minVal - pad) : minVal - pad;
+          maxVal = maxVal + pad;
+        } else if (isRank && maxVal - minVal < 4) {
+          maxVal = minVal + 4;
+        }
+
+        const padLeft = width < 520 ? 84 : 96;
         const padRight = 24;
-        const padTop = 22;
-        const padBottom = 42;
+        const padTop = 24;
+        const padBottom = 38;
         const plotWidth = width - padLeft - padRight;
         const plotHeight = height - padTop - padBottom;
-        const span = Math.max(1, maxScore - minScore);
-        const yFor = (score) => padTop + (1 - (score - minScore) / span) * plotHeight;
+        const span = Math.max(1, maxVal - minVal);
+
+        // For rank, lower is better so #1 is at the top of the plot.
+        const yFor = (val) =>
+          isRank
+            ? padTop + ((val - minVal) / span) * plotHeight
+            : padTop + (1 - (val - minVal) / span) * plotHeight;
         const xFor = (index) =>
-          padLeft + (points.length === 1 ? plotWidth : (index / (points.length - 1)) * plotWidth);
+          padLeft + (points.length === 1 ? plotWidth / 2 : (index / (points.length - 1)) * plotWidth);
 
         ctx.strokeStyle = "#dde4ea";
         ctx.lineWidth = 1;
@@ -921,99 +1128,333 @@
         ctx.textAlign = "right";
         ctx.textBaseline = "middle";
         for (let i = 0; i <= 4; i += 1) {
-          const value = minScore + (span * i) / 4;
-          const y = yFor(value);
+          const val = minVal + (span * i) / 4;
+          const y = yFor(val);
           ctx.beginPath();
           ctx.moveTo(padLeft, y);
           ctx.lineTo(width - padRight, y);
           ctx.stroke();
-          ctx.fillText(fmt.format(Math.round(value)), padLeft - 10, y);
+          const label = isRank ? `#${Math.max(1, Math.round(val))}` : fmt.format(Math.round(val));
+          ctx.fillText(label, padLeft - 10, y);
         }
 
-        ctx.beginPath();
-        points.forEach((point, index) => {
-          const x = xFor(index);
-          const y = yFor(Number(point.score));
-          if (index === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        ctx.lineTo(xFor(points.length - 1), padTop + plotHeight);
-        ctx.lineTo(xFor(0), padTop + plotHeight);
-        ctx.closePath();
-        ctx.fillStyle = "rgba(8, 116, 127, 0.11)";
-        ctx.fill();
+        const lineColor = isRank ? "#c5333e" : "#08747f";
+        const fillColor = isRank ? "rgba(197, 51, 62, 0.10)" : "rgba(8, 116, 127, 0.11)";
 
-        ctx.strokeStyle = "#08747f";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        points.forEach((point, index) => {
-          const x = xFor(index);
-          const y = yFor(Number(point.score));
-          if (index === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
+        if (points.length > 1) {
+          ctx.beginPath();
+          points.forEach((point, index) => {
+            const x = xFor(index);
+            const y = yFor(Number(isRank ? point.ranking : point.score));
+            if (index === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.lineTo(xFor(points.length - 1), padTop + plotHeight);
+          ctx.lineTo(xFor(0), padTop + plotHeight);
+          ctx.closePath();
+          ctx.fillStyle = fillColor;
+          ctx.fill();
+
+          ctx.strokeStyle = lineColor;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          points.forEach((point, index) => {
+            const x = xFor(index);
+            const y = yFor(Number(isRank ? point.ranking : point.score));
+            if (index === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+        }
 
         points.forEach((point, index) => {
           const x = xFor(index);
-          const y = yFor(Number(point.score));
-          ctx.fillStyle = index === points.length - 1 ? "#c5333e" : "#ffffff";
-          ctx.strokeStyle = index === points.length - 1 ? "#c5333e" : "#08747f";
+          const y = yFor(Number(isRank ? point.ranking : point.score));
+          const isLast = index === points.length - 1;
+          ctx.fillStyle = isLast ? "#c5333e" : "#ffffff";
+          ctx.strokeStyle = isLast ? "#c5333e" : lineColor;
           ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.arc(x, y, index === points.length - 1 ? 5 : 4, 0, Math.PI * 2);
+          ctx.arc(x, y, isLast ? 5.5 : 4, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
         });
 
         const latest = points[points.length - 1];
-        text("chart-start", formatTime(points[0].submit_time));
-        text("chart-end", `Latest ${formatTime(latest.submit_time)} · ${fmt.format(latest.score)}`);
+        if (points.length === 1) {
+          const x = xFor(0);
+          const y = yFor(Number(isRank ? latest.ranking : latest.score));
+          const badgeText = isRank
+            ? `#${latest.ranking} · ${fmt.format(latest.score)}`
+            : `${fmt.format(latest.score)}${latest.ranking ? ` · #${latest.ranking}` : ""}`;
+          ctx.fillStyle = "#17202a";
+          ctx.font = "700 12px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "bottom";
+          ctx.fillText(badgeText, x, y - 12);
+        }
+
+        const firstLabel = points[0].label;
+        const latestVal = isRank ? `#${latest.ranking}` : fmt.format(latest.score);
+        text("chart-start", points.length === 1 ? `Baseline ${firstLabel}` : firstLabel);
+        text("chart-end", `Latest ${latest.label} · ${latestVal}`);
       }
 
-      function syncHistoryPanelHeights() {
-        const panels = [...document.querySelectorAll(".history-grid > .panel")];
-        panels.forEach((panel) => {
-          panel.style.height = "";
-        });
-        if (window.matchMedia("(max-width: 920px)").matches || panels.length < 2) return;
-        const height = Math.max(...panels.map((panel) => panel.getBoundingClientRect().height));
-        panels.forEach((panel) => {
-          panel.style.height = `${Math.ceil(height)}px`;
-        });
+      function setMetricCard(index, { label, chip, value, foot }) {
+        text(`metric-${index}-label`, label);
+        text(`metric-${index}-chip`, chip);
+        text(`metric-${index}-value`, value);
+        text(`metric-${index}-foot`, foot);
       }
 
-      function updateMetrics(current, submissions) {
+      function renderRankChange(target) {
+        const pill = document.getElementById("rank-change");
+        const change = String(target?.ranking_change || "").toLowerCase();
+        const num = numericValue(target?.ranking_change_num) || 0;
+        pill.className = "delta-pill";
+        if (change === "up" && num > 0) {
+          pill.hidden = false;
+          pill.classList.add("up");
+          pill.textContent = `↑${fmt.format(num)}`;
+        } else if (change === "down" && num > 0) {
+          pill.hidden = false;
+          pill.classList.add("down");
+          pill.textContent = `↓${fmt.format(num)}`;
+        } else if (target?.ranking != null) {
+          pill.hidden = false;
+          pill.textContent = "Unchanged";
+        } else {
+          pill.hidden = true;
+        }
+      }
+
+      function updateDashboard(current, history, submissions) {
         const result = current.targets?.[0];
         const target = result?.target || {};
-        const summary = summarizeSubmissions(submissions);
-        const best = summary.best;
-        const latest = summary.latest;
-        const scoredRate = summary.items.length ? summary.valid.length / summary.items.length : null;
+        const total = numericValue(result?.total);
+        const rank = numericValue(target.ranking);
+        const score = numericValue(target.score);
+        const top = Array.isArray(result?.top) ? result.top : [];
+        const hasSubmissions = submissionsMatchTarget(submissions, result);
 
+        document.title = `${result?.name || "Competition"} · Ranking Tracker`;
         text("team-title", result?.team || "Tracked team");
         text("subtitle", result?.competition_title || result?.name || "Competition data unavailable");
-        text("generated", `Updated ${formatTime(current.generated_at)}`);
-        text("rank", result?.found ? `#${target.ranking}` : "-");
-        text("rank-note", result?.found ? `${esc(target.team_name)} on the public leaderboard` : "Team not found");
-        text("score", target.score == null ? "-" : fmt.format(target.score));
-        text("score-foot", `Submitted ${formatTime(target.submit_time)}`);
-        text("best-score", best ? fmt.format(best.score) : "-");
-        text("best-score-foot", best ? formatTime(best.submit_time) : "No scored submissions");
-        text("latest-score", latest ? (numericScore(latest.score) >= 0 ? fmt.format(latest.score) : latest.score) : "-");
-        text("latest-score-foot", latest ? `${formatTime(latest.submit_time)} · ${latest.feedback || "-"}` : "No submissions");
-        text("scored-rate", scoredRate == null ? "-" : percentFmt.format(scoredRate));
-        text("scored-rate-foot", `${summary.valid.length} scored · ${summary.failed} failed`);
+        text("generated", `Updated ${formatApiTime(current.generated_at)}`);
         text("stage-tag", `Stage ${result?.stage_name || "-"}`);
-        text("total-tag", `${result?.total == null ? "-" : fmt.format(result.total)} teams`);
-        text("refresh-tag", `Ranking refresh ${formatTime(result?.refresh_time)}`);
-        text("score-history-count", `${summary.valid.length} scored submissions`);
+
+        const regTeams = numericValue(result?.registered_team_num);
+        text(
+          "total-tag",
+          total !== null
+            ? regTeams && regTeams > total
+              ? `${fmt.format(total)} ranked · ${fmt.format(regTeams)} registered`
+              : `${fmt.format(total)} teams`
+            : "Teams -"
+        );
+        text("refresh-tag", `Ranking refresh ${formatApiTime(result?.refresh_time)}`);
+
+        const endTag = document.getElementById("end-tag");
+        if (result?.end_time) {
+          endTag.hidden = false;
+          endTag.textContent = `Ends ${formatApiTime(result.end_time)}`;
+        } else {
+          endTag.hidden = true;
+        }
+
+        text("rank", result?.found && rank !== null ? `#${fmt.format(rank)}` : "-");
+        renderRankChange(result?.found ? target : null);
+        if (result?.found && rank !== null && total) {
+          const pct = percentFmt.format(rank / total);
+          text("rank-note", `Top ${pct} of ${fmt.format(total)} ranked teams`);
+        } else {
+          text("rank-note", result?.found ? `${target.team_name} on the public leaderboard` : "Team not found");
+        }
         document.getElementById("source-link").href = result?.competition_url || "#";
+
+        if (hasSubmissions) {
+          const summary = summarizeSubmissions(submissions);
+          const best = summary.best;
+          const latest = summary.latest;
+          const scoredRate = summary.items.length ? summary.valid.length / summary.items.length : null;
+
+          setMetricCard(1, {
+            label: "Leaderboard Score",
+            chip: "current",
+            value: score === null ? "-" : fmt.format(score),
+            foot: `Submitted ${formatApiTime(target.submit_time)}`,
+          });
+          setMetricCard(2, {
+            label: "Best Submission",
+            chip: "history",
+            value: best ? fmt.format(best.score) : "-",
+            foot: best ? formatSubmissionTime(best.submit_time) : "No scored submissions",
+          });
+          setMetricCard(3, {
+            label: "Latest Submission",
+            chip: "snapshot",
+            value: latest ? (numericValue(latest.score) >= 0 ? fmt.format(latest.score) : latest.score) : "-",
+            foot: latest ? `${formatSubmissionTime(latest.submit_time)} · ${latest.feedback || "-"}` : "No submissions",
+          });
+          setMetricCard(4, {
+            label: "Scored Rate",
+            chip: "quality",
+            value: scoredRate == null ? "-" : percentFmt.format(scoredRate),
+            foot: `${summary.valid.length} scored · ${summary.failed} failed`,
+          });
+
+          text("chart-title", "Score History");
+          text("score-history-count", `${summary.valid.length} scored submissions`);
+          document.getElementById("chart-mode-switch").hidden = true;
+          chartState = {
+            mode: "score",
+            useRankMode: false,
+            points: summary.valid
+              .slice()
+              .reverse()
+              .map((item) => ({
+                score: Number(item.score),
+                ranking: null,
+                label: formatSubmissionTime(item.submit_time),
+              })),
+          };
+          renderBestRuns(summary.valid);
+        } else {
+          const trackedHistory = (history?.items || []).filter(
+            (item) =>
+              String(item.competition_url_id || "") === String(result?.competition_url_id || "") &&
+              String(item.team || "").toLowerCase() === String(result?.team || "").toLowerCase() &&
+              item.found
+          );
+
+          const leaderRow = top[0] || null;
+          const leaderScore = numericValue(leaderRow?.score);
+          const gapToLeader = score !== null && leaderScore !== null ? score - leaderScore : null;
+
+          const cutoffRow = top[top.length - 1] || null;
+          const cutoffScore = numericValue(cutoffRow?.score);
+          const inTopRange = rank !== null && cutoffRow && rank <= Number(cutoffRow.ranking);
+
+          let card3 = {
+            label: `Gap to Top ${top.length || 20}`,
+            chip: "cutoff",
+            value: "-",
+            foot: "Waiting for top leaderboard",
+          };
+          if (inTopRange && rank > 1) {
+            const aboveRow = top.find((row) => Number(row.ranking) === rank - 1);
+            const aboveScore = numericValue(aboveRow?.score);
+            const gapAbove = score !== null && aboveScore !== null ? score - aboveScore : null;
+            card3 = {
+              label: `Gap to #${rank - 1}`,
+              chip: "next rank",
+              value: gapAbove === null ? "-" : signedFmt.format(gapAbove),
+              foot: aboveRow ? `#${aboveRow.ranking} ${aboveRow.team_name} · ${fmt.format(aboveScore)}` : "-",
+            };
+          } else if (inTopRange && rank === 1) {
+            const secondRow = top[1];
+            const secondScore = numericValue(secondRow?.score);
+            const lead = score !== null && secondScore !== null ? score - secondScore : null;
+            card3 = {
+              label: "Lead over #2",
+              chip: "margin",
+              value: lead === null ? "-" : signedFmt.format(lead),
+              foot: secondRow ? `#2 ${secondRow.team_name} · ${fmt.format(secondScore)}` : "Rank #1",
+            };
+          } else if (score !== null && cutoffScore !== null && cutoffRow) {
+            card3 = {
+              label: `Gap to Top ${cutoffRow.ranking}`,
+              chip: "cutoff",
+              value: signedFmt.format(score - cutoffScore),
+              foot: `#${cutoffRow.ranking} cutoff · ${fmt.format(cutoffScore)}`,
+            };
+          }
+
+          const trackedRanks = trackedHistory
+            .map((item) => numericValue(item.ranking))
+            .filter((val) => val !== null);
+          const bestTrackedRank = trackedRanks.length ? Math.min(...trackedRanks) : rank;
+
+          setMetricCard(1, {
+            label: "Leaderboard Score",
+            chip: "current",
+            value: score === null ? "-" : fmt.format(score),
+            foot: target.submit_time ? `Submitted ${formatApiTime(target.submit_time)}` : "No submission timestamp",
+          });
+          setMetricCard(2, {
+            label: "Gap to #1",
+            chip: "leader",
+            value: rank === 1 ? "Leader" : gapToLeader === null ? "-" : signedFmt.format(gapToLeader),
+            foot: leaderRow ? `#1 ${leaderRow.team_name} · ${fmt.format(leaderScore)}` : "No leader data",
+          });
+          setMetricCard(3, card3);
+          const snapCount = trackedHistory.length || (result?.found ? 1 : 0);
+          setMetricCard(4, {
+            label: "Percentile",
+            chip: "position",
+            value: rank !== null && total ? `Top ${percentFmt.format(rank / total)}` : "-",
+            foot:
+              bestTrackedRank !== null
+                ? `Best tracked #${fmt.format(bestTrackedRank)} · ${snapCount} snapshot${snapCount === 1 ? "" : "s"}`
+                : "Hourly tracking via Actions",
+          });
+
+          const trendPoints = trackedHistory.length
+            ? trackedHistory.map((item) => ({
+                score: numericValue(item.score),
+                ranking: numericValue(item.ranking),
+                label: formatApiTime(item.refresh_time || item.checked_at),
+              }))
+            : result?.found
+              ? [
+                  {
+                    score,
+                    ranking: rank,
+                    label: formatApiTime(result.refresh_time || current.generated_at),
+                  },
+                ]
+              : [];
+
+          text("chart-title", "Tracked Progress");
+          text(
+            "score-history-count",
+            `${trendPoints.length} snapshot${trendPoints.length === 1 ? "" : "s"}`
+          );
+          document.getElementById("chart-mode-switch").hidden = false;
+          chartState = {
+            mode: chartState.mode || "score",
+            useRankMode: true,
+            points: trendPoints,
+          };
+          renderNearbyLeaderboard(result);
+        }
+
+        renderRankingBars(result);
+        drawTrendChart();
+      }
+
+      function setupModeSwitch() {
+        const switcher = document.getElementById("chart-mode-switch");
+        switcher.addEventListener("click", (event) => {
+          const button = event.target.closest(".mode-btn");
+          if (!button) return;
+          const nextMode = button.dataset.mode;
+          if (!nextMode || nextMode === chartState.mode) return;
+          chartState.mode = nextMode;
+          switcher.querySelectorAll(".mode-btn").forEach((btn) => {
+            const active = btn.dataset.mode === nextMode;
+            btn.classList.toggle("active", active);
+            btn.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          drawTrendChart();
+        });
       }
 
       async function main() {
-        const [current, submissions] = await Promise.all([
+        setupModeSwitch();
+        const [current, history, submissions] = await Promise.all([
           fetch("./data/rankings.json").then((res) => res.json()),
+          fetch("./data/history.json").then((res) => res.json()).catch(() => ({ items: [] })),
           fetch("./data/submission_history.json").then((res) => res.json()).catch(() => null),
         ]);
 
@@ -1028,14 +1469,9 @@
           return;
         }
 
-        updateMetrics(current, submissions);
-        renderRankingBars(result);
-        renderBestRuns(summarizeSubmissions(submissions).valid);
-        drawScoreHistory(submissions?.items || []);
-        requestAnimationFrame(syncHistoryPanelHeights);
+        updateDashboard(current, history, submissions);
         window.addEventListener("resize", () => {
-          drawScoreHistory(latestScoreItems);
-          requestAnimationFrame(syncHistoryPanelHeights);
+          drawTrendChart();
         });
       }
 
