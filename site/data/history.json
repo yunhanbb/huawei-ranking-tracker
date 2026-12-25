@@ -125,6 +125,20 @@
       "ranking_change": "unchange",
       "ranking_change_num": 0,
       "refresh_time": "2026-12-25 08:00:03"
+    },
+    {
+      "checked_at": "2026-12-25T15:44:52+00:00",
+      "name": "Huawei Algorithm Challenge 40",
+      "competition_url_id": "1300000410",
+      "team": "hid_rl3ei4awlp8cx6k",
+      "found": true,
+      "ranking": 97,
+      "score": 147016624,
+      "total": 868,
+      "submit_time": "2026-12-25 07:32:06.234000",
+      "ranking_change": "unchange",
+      "ranking_change_num": 0,
+      "refresh_time": "2026-12-25 15:30:03"
     }
   ]
 }
